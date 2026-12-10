@@ -1,0 +1,144 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { MemoryRouter } from 'react-router-dom'
+import { AnalysisProvider } from '@/context/AnalysisContext'
+import { AuthProvider } from '@/context/AuthContext'
+import { HomePage } from '@/pages/HomePage'
+import { SymptomCheckerPage } from '@/pages/SymptomCheckerPage'
+import { AnalyticsPage } from '@/pages/AnalyticsPage'
+import { evaluateLocalRedFlags } from '@/utils/redFlagScreening'
+
+function withProviders(ui: React.ReactNode) {
+  return (
+    <MemoryRouter>
+      <AuthProvider>
+        <AnalysisProvider>{ui}</AnalysisProvider>
+      </AuthProvider>
+    </MemoryRouter>
+  )
+}
+
+describe('Phase 3 Core Pages & Safety Logic', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    sessionStorage.clear()
+    localStorage.clear()
+  })
+
+  it('renders HomePage hero copy and factual capabilities without fake stats', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ user: null }),
+      }),
+    )
+    render(withProviders(<HomePage />))
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole('heading', { name: /Your Symptoms Deserve Better Understanding/i }),
+      ).toBeInTheDocument(),
+    )
+    expect(screen.getByText(/Machine Learning Based/i)).toBeInTheDocument()
+    expect(screen.getByText(/Transparent Predictions/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Start Symptom Analysis/i })).toHaveAttribute(
+      'href',
+      '/symptom-checker',
+    )
+  })
+
+  it('evaluates independent emergency red flags immediately with India 112 default', () => {
+    const notice = evaluateLocalRedFlags(
+      ['sharp_chest_pain', 'shortness_of_breath'],
+      '',
+      'severe',
+      'IN',
+    )
+    expect(notice.triggered).toBe(true)
+    expect(notice.emergency_number).toContain('112')
+    expect(notice.matched_red_flags.length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('enforces minimum symptom validation in SymptomCheckerPage and triggers red-flag banner on chest pain', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async (url: string) => {
+        if (url.includes('/symptoms')) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              items: [
+                {
+                  id: 1,
+                  slug: 'headache',
+                  display_name: 'Headache',
+                  dataset_column: 'headache',
+                  category: 'Neurological',
+                  is_red_flag: false,
+                  description: 'Pain in the head region.',
+                },
+                {
+                  id: 2,
+                  slug: 'sharp-chest-pain',
+                  display_name: 'Sharp Chest Pain',
+                  dataset_column: 'sharp chest pain',
+                  category: 'Cardiovascular',
+                  is_red_flag: true,
+                  description: 'Acute pain in chest area.',
+                },
+              ],
+              total: 2,
+            }),
+          }
+        }
+        return { ok: true, status: 200, json: async () => ({ user: null }) }
+      }),
+    )
+
+    render(withProviders(<SymptomCheckerPage />))
+    await waitFor(() => expect(screen.getByText('Headache')).toBeInTheDocument())
+
+    // Submitting with 0 symptoms shows validation message
+    await user.click(screen.getByRole('button', { name: /Analyze Symptoms/i }))
+    expect(
+      screen.getByText(/Please select at least 2 symptoms/i),
+    ).toBeInTheDocument()
+
+    // Selecting red-flag symptom triggers immediate alert banner without API call
+    await user.click(screen.getByRole('button', { name: /Sharp Chest Pain/i }))
+    expect(screen.getByRole('alert')).toHaveTextContent(/112/)
+  })
+
+  it('shows honest empty state in AnalyticsPage when models are untrained', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async (url: string) => {
+        if (url.includes('/analytics')) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              models_trained: false,
+              active_model: null,
+              dataset_info: null,
+              models: [],
+              confusion_matrix_sample: null,
+              class_performance: [],
+            }),
+          }
+        }
+        return { ok: true, status: 200, json: async () => ({ user: null }) }
+      }),
+    )
+
+    render(withProviders(<AnalyticsPage />))
+    await waitFor(() =>
+      expect(screen.getByText(/Models Have Not Been Trained Yet/i)).toBeInTheDocument(),
+    )
+  })
+})

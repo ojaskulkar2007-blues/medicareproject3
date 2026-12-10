@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+@theme {
+  --color-midnight-navy: #101D35;
+  --color-deep-ink: #17243B;
+  --color-royal-cobalt: #355CEB;
+  --color-royal-cobalt-hover: #294BD1;
+  --color-medical-teal: #21A89A;
+  --color-medical-teal-dark: #18857A;
+
+  --color-porcelain: #F8F9F7;
+  --color-pure-white: #FFFFFF;
+  --color-soft-blue-grey: #EFF3F8;
+  --color-dark-surface: #111A2C;
+
+  --color-mint: #DFF5EE;
+  --color-ice-blue: #E5EEFF;
+  --color-warm-sand: #F3EFE7;
+
+  --color-positive: #15803D;
+  --color-positive-bg: #ECFDF5;
+  --color-caution: #B45309;
+  --color-caution-bg: #FFFBEB;
+  --color-urgent: #B91C1C;
+  --color-urgent-bg: #FEF2F2;
+
+  --color-slate-muted: #526077;
+  --color-slate-subtle: #707D93;
+  --color-border-subtle: #DCE3ED;
+  --color-border-strong: #C5D0E0;
+
+  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-editorial: "DM Sans", "Inter", system-ui, sans-serif;
+
+  --shadow-card: 0 2px 8px -2px rgba(16, 29, 53, 0.06), 0 1px 3px 0 rgba(16, 29, 53, 0.04);
+  --shadow-elevated: 0 12px 32px -8px rgba(16, 29, 53, 0.08), 0 4px 12px -4px rgba(16, 29, 53, 0.04);
+  --shadow-clinical: 0 24px 56px -14px rgba(16, 29, 53, 0.14), 0 8px 20px -6px rgba(16, 29, 53, 0.06);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--mc-porcelain);
+    color: var(--mc-deep-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--mc-porcelain);
+    color: var(--mc-deep-ink);
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--mc-royal-cobalt);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.clinical-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(23, 36, 59, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 36, 59, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.clinical-dark-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

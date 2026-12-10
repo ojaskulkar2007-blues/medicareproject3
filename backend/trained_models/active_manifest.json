@@ -1,0 +1,12 @@
+{
+  "model_identifier": "medicare-v1-bernoulli-naive-bayes",
+  "algorithm_name": "Bernoulli Naive Bayes",
+  "version_tag": "v1-bernoulli-naive-bayes",
+  "artifact_filename": "v1/active_model.joblib",
+  "artifact_bytes": 90141,
+  "dataset_origin": "Mendeley Data: Disease and symptoms dataset 2023 (DOI: 10.17632/2cxccsxydc.1, CC BY 4.0) via Hugging Face mirror dhivyeshrk/Disease-Symptom-Extensive-Clean (MIT License)",
+  "dataset_license": "MIT (Mirror) / CC BY 4.0 (Original Mendeley DOI: 10.17632/2cxccsxydc.1)",
+  "feature_count": 328,
+  "class_count": 546,
+  "trained_at": "2026-12-10T19:17:05.485484+00:00"
+}

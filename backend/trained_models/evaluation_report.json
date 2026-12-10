@@ -1,0 +1,518 @@
+{
+  "models_trained": true,
+  "active_model": "Bernoulli Naive Bayes",
+  "dataset_info": {
+    "source_name": "Mendeley Data: Disease and symptoms dataset 2023 (DOI: 10.17632/2cxccsxydc.1, CC BY 4.0) via Hugging Face mirror dhivyeshrk/Disease-Symptom-Extensive-Clean (MIT License)",
+    "source_license": "MIT (Mirror) / CC BY 4.0 (Original Mendeley DOI: 10.17632/2cxccsxydc.1)",
+    "raw_row_count": 246945,
+    "cleaned_row_count": 188426,
+    "feature_count": 328,
+    "class_count": 546,
+    "train_split_count": 150740,
+    "test_split_count": 37686,
+    "split_ratio": "80/20 stratified",
+    "evaluation_timestamp": "2026-12-10T19:17:05.485484+00:00",
+    "limitations": [
+      "Dataset contains synthetic/augmented permutations: 57,298 exact duplicate rows were removed prior to splitting to prevent optimistic data leakage.",
+      "227 ultra-rare disease labels with fewer than 15 unique symptom profiles were excluded so stratified train/test evaluation remains valid.",
+      "Cleaned class sizes remain imbalanced (range: 15 to 1219 unique rows per kept disease).",
+      "Binary symptom presence indicators omit severity grading, timeline onset, lab biomarkers, and demographic confounders."
+    ]
+  },
+  "audit_details": {
+    "raw_row_count": 246945,
+    "raw_col_count": 378,
+    "missing_values_total": 0,
+    "zero_symptom_rows_dropped": 0,
+    "exact_duplicates_removed": 57298,
+    "deduplicated_row_count": 189647,
+    "raw_unique_classes": 773,
+    "dropped_rare_classes_count": 227,
+    "dropped_zero_variance_features": 49,
+    "cleaned_row_count": 188426,
+    "feature_count": 328,
+    "class_count": 546,
+    "train_split_count": 150740,
+    "test_split_count": 37686,
+    "split_ratio": "80/20 stratified",
+    "min_class_samples_threshold": 15,
+    "limitations": [
+      "Dataset contains synthetic/augmented permutations: 57,298 exact duplicate rows were removed prior to splitting to prevent optimistic data leakage.",
+      "227 ultra-rare disease labels with fewer than 15 unique symptom profiles were excluded so stratified train/test evaluation remains valid.",
+      "Cleaned class sizes remain imbalanced (range: 15 to 1219 unique rows per kept disease).",
+      "Binary symptom presence indicators omit severity grading, timeline onset, lab biomarkers, and demographic confounders."
+    ]
+  },
+  "models": [
+    {
+      "algorithm_name": "Decision Tree",
+      "version_tag": "v1-decision-tree",
+      "is_active": false,
+      "split_type": "held_out_test_20pct",
+      "accuracy": 0.6673,
+      "precision_macro": 0.6859,
+      "recall_macro": 0.516,
+      "f1_macro": 0.5698,
+      "precision_weighted": 0.7919,
+      "recall_weighted": 0.6673,
+      "f1_weighted": 0.7123,
+      "top_3_accuracy": 0.7307,
+      "cv_accuracy_mean": 0.6648,
+      "cv_f1_macro_mean": 0.5601,
+      "evaluated_at": "2026-12-10T19:17:05.485484+00:00"
+    },
+    {
+      "algorithm_name": "Random Forest",
+      "version_tag": "v1-random-forest",
+      "is_active": false,
+      "split_type": "held_out_test_20pct",
+      "accuracy": 0.7984,
+      "precision_macro": 0.8249,
+      "recall_macro": 0.7036,
+      "f1_macro": 0.7409,
+      "precision_weighted": 0.8025,
+      "recall_weighted": 0.7984,
+      "f1_weighted": 0.7959,
+      "top_3_accuracy": 0.9295,
+      "cv_accuracy_mean": 0.8003,
+      "cv_f1_macro_mean": 0.719,
+      "evaluated_at": "2026-12-10T19:17:05.485484+00:00"
+    },
+    {
+      "algorithm_name": "Bernoulli Naive Bayes",
+      "version_tag": "v1-bernoulli-naive-bayes",
+      "is_active": true,
+      "split_type": "held_out_test_20pct",
+      "accuracy": 0.8439,
+      "precision_macro": 0.8621,
+      "recall_macro": 0.7947,
+      "f1_macro": 0.8113,
+      "precision_weighted": 0.8589,
+      "recall_weighted": 0.8439,
+      "f1_weighted": 0.8451,
+      "top_3_accuracy": 0.953,
+      "cv_accuracy_mean": 0.8408,
+      "cv_f1_macro_mean": 0.8133,
+      "evaluated_at": "2026-12-10T19:17:05.485484+00:00"
+    }
+  ],
+  "confusion_matrix_sample": {
+    "labels": [
+      "complex regional pain syndrome",
+      "cystitis",
+      "nose disorder",
+      "vulvodynia",
+      "sprain or strain",
+      "vaginal cyst",
+      "spondylosis",
+      "diverticulitis",
+      "hypoglycemia",
+      "infectious gastroenteritis"
+    ],
+    "matrix": [
+      [
+        214,
+        0,
+        0,
+        0,
+        1,
+        0,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        196,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        204,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        213,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        6,
+        0,
+        0,
+        0,
+        221,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        204,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        5,
+        0,
+        174,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        212,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        238,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        183
+      ]
+    ],
+    "note": "Confusion counts for the 10 most supported held-out test classes using Bernoulli Naive Bayes."
+  },
+  "class_performance": [
+    {
+      "disease": "complex regional pain syndrome",
+      "precision": 0.9106,
+      "recall": 0.877,
+      "f1_score": 0.8935,
+      "support": 244
+    },
+    {
+      "disease": "cystitis",
+      "precision": 0.834,
+      "recall": 0.8033,
+      "f1_score": 0.8184,
+      "support": 244
+    },
+    {
+      "disease": "nose disorder",
+      "precision": 0.9761,
+      "recall": 0.8361,
+      "f1_score": 0.9007,
+      "support": 244
+    },
+    {
+      "disease": "vulvodynia",
+      "precision": 0.9638,
+      "recall": 0.873,
+      "f1_score": 0.9161,
+      "support": 244
+    },
+    {
+      "disease": "acute bronchitis",
+      "precision": 0.8204,
+      "recall": 0.6955,
+      "f1_score": 0.7528,
+      "support": 243
+    },
+    {
+      "disease": "conjunctivitis due to allergy",
+      "precision": 0.9364,
+      "recall": 0.9095,
+      "f1_score": 0.9228,
+      "support": 243
+    },
+    {
+      "disease": "diverticulitis",
+      "precision": 0.9021,
+      "recall": 0.8724,
+      "f1_score": 0.887,
+      "support": 243
+    },
+    {
+      "disease": "esophagitis",
+      "precision": 0.9197,
+      "recall": 0.9424,
+      "f1_score": 0.9309,
+      "support": 243
+    },
+    {
+      "disease": "fungal infection of the hair",
+      "precision": 0.9454,
+      "recall": 0.7119,
+      "f1_score": 0.8122,
+      "support": 243
+    },
+    {
+      "disease": "gastrointestinal hemorrhage",
+      "precision": 0.9571,
+      "recall": 0.9177,
+      "f1_score": 0.937,
+      "support": 243
+    },
+    {
+      "disease": "hypoglycemia",
+      "precision": 0.9835,
+      "recall": 0.9794,
+      "f1_score": 0.9814,
+      "support": 243
+    },
+    {
+      "disease": "infectious gastroenteritis",
+      "precision": 0.7233,
+      "recall": 0.7531,
+      "f1_score": 0.7379,
+      "support": 243
+    },
+    {
+      "disease": "peripheral nerve disorder",
+      "precision": 0.9319,
+      "recall": 0.9012,
+      "f1_score": 0.9163,
+      "support": 243
+    },
+    {
+      "disease": "pneumonia",
+      "precision": 0.9326,
+      "recall": 0.7407,
+      "f1_score": 0.8257,
+      "support": 243
+    },
+    {
+      "disease": "spondylosis",
+      "precision": 0.8018,
+      "recall": 0.716,
+      "f1_score": 0.7565,
+      "support": 243
+    },
+    {
+      "disease": "spontaneous abortion",
+      "precision": 0.9333,
+      "recall": 0.749,
+      "f1_score": 0.8311,
+      "support": 243
+    },
+    {
+      "disease": "sprain or strain",
+      "precision": 0.9444,
+      "recall": 0.9095,
+      "f1_score": 0.9266,
+      "support": 243
+    },
+    {
+      "disease": "vaginal cyst",
+      "precision": 0.7727,
+      "recall": 0.8395,
+      "f1_score": 0.8047,
+      "support": 243
+    },
+    {
+      "disease": "acute pancreatitis",
+      "precision": 0.9364,
+      "recall": 0.8512,
+      "f1_score": 0.8918,
+      "support": 242
+    },
+    {
+      "disease": "arthritis of the hip",
+      "precision": 0.9784,
+      "recall": 0.9339,
+      "f1_score": 0.9556,
+      "support": 242
+    },
+    {
+      "disease": "bursitis",
+      "precision": 0.9914,
+      "recall": 0.9545,
+      "f1_score": 0.9726,
+      "support": 242
+    },
+    {
+      "disease": "eczema",
+      "precision": 0.8702,
+      "recall": 0.7479,
+      "f1_score": 0.8044,
+      "support": 242
+    },
+    {
+      "disease": "gout",
+      "precision": 0.9689,
+      "recall": 0.9008,
+      "f1_score": 0.9336,
+      "support": 242
+    },
+    {
+      "disease": "injury to the arm",
+      "precision": 0.9271,
+      "recall": 0.9463,
+      "f1_score": 0.9366,
+      "support": 242
+    },
+    {
+      "disease": "liver disease",
+      "precision": 0.9871,
+      "recall": 0.9504,
+      "f1_score": 0.9684,
+      "support": 242
+    },
+    {
+      "disease": "marijuana abuse",
+      "precision": 0.8883,
+      "recall": 0.7231,
+      "f1_score": 0.7973,
+      "support": 242
+    },
+    {
+      "disease": "spinal stenosis",
+      "precision": 0.9405,
+      "recall": 0.6529,
+      "f1_score": 0.7707,
+      "support": 242
+    },
+    {
+      "disease": "strep throat",
+      "precision": 0.9823,
+      "recall": 0.9174,
+      "f1_score": 0.9487,
+      "support": 242
+    },
+    {
+      "disease": "acute bronchiolitis",
+      "precision": 1.0,
+      "recall": 0.888,
+      "f1_score": 0.9407,
+      "support": 241
+    },
+    {
+      "disease": "benign prostatic hyperplasia (bph)",
+      "precision": 0.9749,
+      "recall": 0.9668,
+      "f1_score": 0.9708,
+      "support": 241
+    },
+    {
+      "disease": "cholecystitis",
+      "precision": 0.8216,
+      "recall": 0.8216,
+      "f1_score": 0.8216,
+      "support": 241
+    },
+    {
+      "disease": "injury to the leg",
+      "precision": 0.9073,
+      "recall": 0.9751,
+      "f1_score": 0.94,
+      "support": 241
+    },
+    {
+      "disease": "noninfectious gastroenteritis",
+      "precision": 0.7548,
+      "recall": 0.6515,
+      "f1_score": 0.6993,
+      "support": 241
+    },
+    {
+      "disease": "anxiety",
+      "precision": 0.9524,
+      "recall": 0.9167,
+      "f1_score": 0.9342,
+      "support": 240
+    },
+    {
+      "disease": "obstructive sleep apnea (osa)",
+      "precision": 0.9958,
+      "recall": 0.9916,
+      "f1_score": 0.9937,
+      "support": 239
+    },
+    {
+      "disease": "concussion",
+      "precision": 0.9915,
+      "recall": 0.9832,
+      "f1_score": 0.9873,
+      "support": 238
+    },
+    {
+      "disease": "dental caries",
+      "precision": 1.0,
+      "recall": 0.8692,
+      "f1_score": 0.93,
+      "support": 237
+    },
+    {
+      "disease": "idiopathic excessive menstruation",
+      "precision": 0.8333,
+      "recall": 0.8383,
+      "f1_score": 0.8358,
+      "support": 167
+    },
+    {
+      "disease": "pyogenic skin infection",
+      "precision": 0.9451,
+      "recall": 0.9281,
+      "f1_score": 0.9366,
+      "support": 167
+    },
+    {
+      "disease": "acute sinusitis",
+      "precision": 0.8066,
+      "recall": 0.8795,
+      "f1_score": 0.8415,
+      "support": 166
+    }
+  ]
+}

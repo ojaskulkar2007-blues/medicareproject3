@@ -1,0 +1,55 @@
+:root {
+  /* Primary Clinical Intelligence Palette */
+  --mc-midnight-navy: #101D35;
+  --mc-deep-ink: #17243B;
+  --mc-royal-cobalt: #355CEB;
+  --mc-royal-cobalt-hover: #294BD1;
+  --mc-medical-teal: #21A89A;
+  --mc-medical-teal-dark: #18857A;
+
+  /* Background Surfaces */
+  --mc-porcelain: #F8F9F7;
+  --mc-pure-white: #FFFFFF;
+  --mc-soft-blue-grey: #EFF3F8;
+  --mc-dark-surface: #111A2C;
+
+  /* Editorial & Clinical Accents */
+  --mc-mint: #DFF5EE;
+  --mc-ice-blue: #E5EEFF;
+  --mc-warm-sand: #F3EFE7;
+
+  /* Semantic Status Tokens (always paired with icon + text) */
+  --mc-positive: #15803D;
+  --mc-positive-bg: #ECFDF5;
+  --mc-positive-border: #A7F3D0;
+  --mc-caution: #B45309;
+  --mc-caution-bg: #FFFBEB;
+  --mc-caution-border: #FDE68A;
+  --mc-urgent: #B91C1C;
+  --mc-urgent-bg: #FEF2F2;
+  --mc-urgent-border: #FECACA;
+
+  /* Neutrals & Borders */
+  --mc-slate-muted: #526077;
+  --mc-slate-subtle: #707D93;
+  --mc-border-subtle: #DCE3ED;
+  --mc-border-strong: #C5D0E0;
+
+  /* Elevation */
+  --mc-shadow-xs: 0 1px 2px 0 rgba(16, 29, 53, 0.04);
+  --mc-shadow-sm: 0 2px 8px -2px rgba(16, 29, 53, 0.06), 0 1px 3px 0 rgba(16, 29, 53, 0.04);
+  --mc-shadow-md: 0 12px 32px -8px rgba(16, 29, 53, 0.08), 0 4px 12px -4px rgba(16, 29, 53, 0.04);
+  --mc-shadow-lg: 0 24px 56px -14px rgba(16, 29, 53, 0.14), 0 8px 20px -6px rgba(16, 29, 53, 0.06);
+
+  /* Radii */
+  --mc-radius-sm: 0.5rem;
+  --mc-radius-md: 0.875rem;
+  --mc-radius-lg: 1.25rem;
+  --mc-radius-xl: 1.75rem;
+
+  /* Motion Timing */
+  --mc-ease-clinical: cubic-bezier(0.22, 1, 0.36, 1);
+  --mc-duration-fast: 180ms;
+  --mc-duration-base: 320ms;
+  --mc-duration-slow: 520ms;
+}

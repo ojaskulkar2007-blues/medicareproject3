@@ -1,0 +1,9 @@
+{
+  "filename": "Final_Augmented_dataset_Diseases_and_Symptoms.csv",
+  "origin": "Mendeley Data: Disease and symptoms dataset 2023 (DOI: 10.17632/2cxccsxydc.1, CC BY 4.0) via Hugging Face mirror dhivyeshrk/Disease-Symptom-Extensive-Clean (MIT License)",
+  "license": "MIT (Mirror) / CC BY 4.0 (Original Mendeley DOI: 10.17632/2cxccsxydc.1)",
+  "source_url": "https://huggingface.co/datasets/dhivyeshrk/Disease-Symptom-Extensive-Clean/resolve/main/Final_Augmented_dataset_Diseases_and_Symptoms.csv",
+  "size_bytes": 190786867,
+  "sha256": "8de90603ebada467fc2703db2ee4292856e52d64e94982ef926df22fa0c21320",
+  "verified_at": "2026-12-10T19:03:40.371755+00:00"
+}

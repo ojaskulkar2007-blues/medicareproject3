@@ -1,0 +1,49 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Python / Backend
+backend/.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local Databases (never commit user health or session records)
+*.db
+*.sqlite
+*.sqlite3
+backend/medicare.db
+
+# Large Raw Datasets (reproduced via backend/app/ml/fetch_dataset.py)
+backend/datasets/raw/
+*.csv
+!backend/datasets/sample/*.csv
+
+# Large Serialized ML Models (keep lightweight active_model.joblib tracked for zero-setup inference)
+backend/trained_models/**/*.joblib
+backend/trained_models/**/*.pkl
+!backend/trained_models/v1/active_model.joblib
+
+# Frontend / Node
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+frontend/coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
