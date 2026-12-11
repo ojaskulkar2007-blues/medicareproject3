@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, ShieldAlert, User, X } from 'lucide-react'
+import { ArrowUpRight, Menu, ShieldAlert, User, X } from 'lucide-react'
 import { BrandMark } from '@/components/ui/BrandMark'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
@@ -16,6 +16,13 @@ const CENTER_LINKS = [
   { to: '/about', label: 'About' },
 ]
 
+const HOMEPAGE_LINKS = [
+  { href: '#medicare-experience', label: 'PLATFORM', isAnchor: true },
+  { href: '#how-it-works', label: 'HOW IT WORKS', isAnchor: true },
+  { href: '/diseases', label: 'DISEASE LIBRARY', isAnchor: false },
+  { href: '/about', label: 'ABOUT', isAnchor: false },
+]
+
 interface NavbarProps {
   user: AuthUser | null
   onLogout?: () => void
@@ -23,7 +30,179 @@ interface NavbarProps {
 
 export function Navbar({ user, onLogout }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
+  const isHome = location.pathname === '/'
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 36)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  if (isHome) {
+    return (
+      <header
+        className={cn(
+          'fixed inset-x-0 top-0 z-40 border-b transition-all duration-300',
+          scrolled
+            ? 'border-white/15 bg-[#05070B]/90 shadow-[0_8px_32px_rgba(0,0,0,0.65)] backdrop-blur-xl'
+            : 'border-white/10 bg-[#05070B]/55 backdrop-blur-md',
+        )}
+      >
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-5 sm:h-18 sm:px-8 lg:px-12">
+          <Link
+            to="/"
+            aria-label="MediCare Home"
+            className="inline-flex items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6D8CFF]"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] shadow-[0_0_24px_rgba(109,140,255,0.2)]">
+              <svg viewBox="0 0 40 40" className="h-5 w-5" fill="none" aria-hidden="true">
+                <circle cx="20" cy="20" r="14" stroke="#35C6B0" strokeOpacity="0.55" strokeWidth="1.5" />
+                <path d="M20 11V29M11 20H29" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" />
+                <circle cx="20" cy="20" r="3.4" fill="#35C6B0" />
+              </svg>
+            </span>
+            <span
+              className="text-lg font-semibold tracking-[0.22em] text-white sm:text-xl"
+              style={{ fontFamily: 'var(--font-serif-editorial)' }}
+            >
+              MEDICARE
+            </span>
+          </Link>
+
+          <nav
+            aria-label="Homepage navigation"
+            className="hidden items-center gap-7 lg:flex"
+            style={{ fontFamily: 'var(--font-mono-tech)' }}
+          >
+            {HOMEPAGE_LINKS.map((item) =>
+              item.isAnchor ? (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  className="text-[11px] font-medium tracking-[0.18em] text-[#B8C9E8]/85 transition-colors hover:text-white"
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <Link
+                  key={item.label}
+                  to={item.href}
+                  className="text-[11px] font-medium tracking-[0.18em] text-[#B8C9E8]/85 transition-colors hover:text-white"
+                >
+                  {item.label}
+                </Link>
+              ),
+            )}
+
+            {user ? (
+              <Link
+                to="/dashboard"
+                className="text-[11px] font-medium tracking-[0.18em] text-[#35C6B0] transition-colors hover:text-white"
+              >
+                DASHBOARD
+              </Link>
+            ) : (
+              <Link
+                to="/login"
+                className="text-[11px] font-medium tracking-[0.18em] text-[#A1A1AA] transition-colors hover:text-white"
+              >
+                LOGIN
+              </Link>
+            )}
+
+            <Link
+              to="/symptom-checker"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#6D8CFF]/50 bg-[#6D8CFF]/15 px-4 py-2 text-[11px] font-semibold tracking-[0.18em] text-white transition-all duration-200 hover:bg-[#6D8CFF] hover:text-[#05070B]"
+            >
+              <span>EXPLORE MEDICARE</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </nav>
+
+          {/* Mobile Menu Toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="homepage-mobile-drawer"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] text-white lg:hidden cursor-pointer"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.div
+              id="homepage-mobile-drawer"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.22 }}
+              className="overflow-hidden border-t border-white/10 bg-[#05070B]/95 backdrop-blur-xl lg:hidden"
+            >
+              <div
+                className="space-y-1 px-5 py-5"
+                style={{ fontFamily: 'var(--font-mono-tech)' }}
+              >
+                {HOMEPAGE_LINKS.map((item) =>
+                  item.isAnchor ? (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="block rounded-xl px-4 py-3 text-xs tracking-[0.18em] text-[#B8C9E8] hover:bg-white/[0.06] hover:text-white"
+                    >
+                      {item.label}
+                    </a>
+                  ) : (
+                    <Link
+                      key={item.label}
+                      to={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="block rounded-xl px-4 py-3 text-xs tracking-[0.18em] text-[#B8C9E8] hover:bg-white/[0.06] hover:text-white"
+                    >
+                      {item.label}
+                    </Link>
+                  ),
+                )}
+                <Link
+                  to="/analytics"
+                  onClick={() => setMobileOpen(false)}
+                  className="block rounded-xl px-4 py-3 text-xs tracking-[0.18em] text-[#B8C9E8] hover:bg-white/[0.06] hover:text-white"
+                >
+                  MODEL ANALYTICS
+                </Link>
+                <Link
+                  to={user ? '/dashboard' : '/login'}
+                  onClick={() => setMobileOpen(false)}
+                  className="block rounded-xl px-4 py-3 text-xs tracking-[0.18em] text-[#35C6B0] hover:bg-white/[0.06]"
+                >
+                  {user ? 'DASHBOARD' : 'LOGIN'}
+                </Link>
+                <div className="pt-3">
+                  <Link
+                    to="/symptom-checker"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex w-full items-center justify-center gap-2 rounded-full bg-[#6D8CFF] px-5 py-3 text-xs font-semibold tracking-[0.18em] text-[#05070B]"
+                  >
+                    <span>EXPLORE MEDICARE</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+    )
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-border-subtle/80 bg-porcelain/90 backdrop-blur-md">

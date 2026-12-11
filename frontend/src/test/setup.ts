@@ -15,6 +15,14 @@ class MockIntersectionObserver implements IntersectionObserver {
 
 globalThis.IntersectionObserver = MockIntersectionObserver
 
+class MockResizeObserver implements ResizeObserver {
+  disconnect() {}
+  observe() {}
+  unobserve() {}
+}
+
+globalThis.ResizeObserver = MockResizeObserver
+
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: (query: string) => ({

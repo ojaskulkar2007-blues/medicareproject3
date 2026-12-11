@@ -1,63 +1,25 @@
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { useReducedMotion } from 'framer-motion'
 import {
   Activity,
   ArrowRight,
-  BarChart3,
-  BookOpen,
-  BrainCircuit,
-  CheckCircle2,
   Cpu,
   Database,
   FileSearch,
-  Lock,
   ShieldAlert,
-  Sparkles,
   Stethoscope,
 } from 'lucide-react'
-import clinicalConsultImg from '@/assets/images/clinical-consultation.webp'
-import medicalLabImg from '@/assets/images/medical-laboratory.webp'
-import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
-import { Container } from '@/components/ui/Container'
-import {
-  PageTransition,
-  RevealSection,
-  StaggerGrid,
-  StaggerItem,
-} from '@/components/ui/MotionPrimitives'
-import { MedicalIntelligenceVisual } from '@/components/visuals/MedicalIntelligenceVisual'
-import { CLINICAL_EASE } from '@/animations/motion'
-
-const TRUST_CAPABILITIES = [
-  {
-    icon: BrainCircuit,
-    title: 'Machine Learning Based',
-    detail: 'Trained on verified tabular symptom-condition records using Scikit-learn.',
-  },
-  {
-    icon: BarChart3,
-    title: 'Transparent Predictions',
-    detail: 'Uncalibrated model scores with matched feature attribution and metrics.',
-  },
-  {
-    icon: BookOpen,
-    title: 'Educational Health Information',
-    detail: 'Curated disease profiles linked to established public health guidance.',
-  },
-  {
-    icon: Lock,
-    title: 'Privacy-Conscious Design',
-    detail: 'Usable without an account, with minimal data collection and safe logs.',
-  },
-]
+import { CapabilitySection } from '@/components/cinematic/CapabilitySection'
+import { ExperiencePreloader } from '@/components/cinematic/ExperiencePreloader'
+import { ScrollExperience } from '@/components/cinematic/ScrollExperience'
+import { PageTransition, RevealSection } from '@/components/ui/MotionPrimitives'
 
 const WORKFLOW_STEPS = [
   {
     num: '01',
     title: 'Select Symptoms',
-    body: 'Search across validated clinical categories and add symptoms along with duration and severity context.',
+    body: 'Search across validated clinical categories and add symptoms alongside duration and severity context.',
   },
   {
     num: '02',
@@ -72,393 +34,207 @@ const WORKFLOW_STEPS = [
   {
     num: '04',
     title: 'Understand Your Next Steps',
-    body: 'Review verified condition summaries, red-flag guidance, and export an educational visit prep summary.',
+    body: 'Review verified disease summaries, warning guidance, and export an educational visit summary.',
   },
 ]
 
 const PIPELINE_STAGES = [
   { label: 'Input', sub: 'Validated Symptom Set', icon: FileSearch },
   { label: 'Preprocessing', sub: 'Binary Feature Vector', icon: Database },
-  { label: 'Classification', sub: 'RF / Tree / Naive Bayes', icon: Cpu },
+  { label: 'Classification', sub: 'Tree / Forest / Bernoulli NB', icon: Cpu },
   { label: 'Ranking', sub: 'Score & Abstention Guard', icon: Activity },
   { label: 'Results', sub: 'Educational Guidance', icon: Stethoscope },
 ]
 
 export function HomePage() {
+  const prefersReducedMotion = Boolean(useReducedMotion())
+  const [loadProgress, setLoadProgress] = useState(prefersReducedMotion ? 100 : 12)
+  const [sceneReady, setSceneReady] = useState(prefersReducedMotion)
+  const [fontsReady, setFontsReady] = useState(prefersReducedMotion)
+
+  const handleSceneProgress = useCallback((pct: number) => {
+    setLoadProgress((prev) => Math.max(prev, pct))
+  }, [])
+
+  const handleSceneReady = useCallback(() => {
+    setSceneReady(true)
+    setLoadProgress(100)
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    if (prefersReducedMotion) return
+
+    // Confirm font readiness with bounded safety fallback so preloader never hangs
+    const fontPromise =
+      typeof document !== 'undefined' && 'fonts' in document
+        ? document.fonts.ready
+        : Promise.resolve()
+
+    fontPromise
+      .then(() => {
+        if (active) setFontsReady(true)
+      })
+      .catch(() => {
+        if (active) setFontsReady(true)
+      })
+
+    const safetyTimer = window.setTimeout(() => {
+      if (active) {
+        setFontsReady(true)
+        setSceneReady(true)
+        setLoadProgress(100)
+      }
+    }, 1600)
+
+    return () => {
+      active = false
+      window.clearTimeout(safetyTimer)
+    }
+  }, [prefersReducedMotion])
+
+  const isExperienceReady = sceneReady && fontsReady
+
   return (
-    <PageTransition>
-      {/* Hero Section — Asymmetric Editorial Composition */}
-      <section className="relative overflow-hidden border-b border-border-subtle/70 bg-porcelain pt-10 pb-16 sm:pt-14 sm:pb-24">
-        <div
-          className="clinical-grid-pattern pointer-events-none absolute inset-0 opacity-65"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -top-24 right-0 h-96 w-96 rounded-full bg-ice-blue/70 blur-3xl"
-          aria-hidden="true"
-        />
+    <PageTransition className="bg-[#05070B] text-white">
+      <ExperiencePreloader
+        progress={loadProgress}
+        isReady={isExperienceReady}
+        reducedMotion={prefersReducedMotion}
+      />
 
-        <Container className="relative z-10">
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-            {/* Left Editorial Content */}
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: CLINICAL_EASE }}
-              className="space-y-7 lg:col-span-6"
+      {/* 450vh Scroll-Driven 3D Medical Intelligence Experience */}
+      <ScrollExperience
+        reducedMotion={prefersReducedMotion}
+        onSceneProgress={handleSceneProgress}
+        onSceneReady={handleSceneReady}
+      />
+
+      {/* Post-Scroll Editorial Experience & Three Frosted Capability Cards */}
+      <CapabilitySection />
+
+      {/* How MediCare Works — Obsidian Editorial Grid */}
+      <RevealSection className="border-t border-white/10 bg-[#0B1220] py-20 text-white sm:py-28">
+        <div id="how-it-works" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 sm:px-8 lg:px-12">
+          <div className="max-w-2xl space-y-4">
+            <p
+              className="text-[11px] font-medium tracking-[0.22em] text-[#6D8CFF] uppercase"
+              style={{ fontFamily: 'var(--font-mono-tech)' }}
             >
-              <Badge variant="teal" icon={<Sparkles className="h-3.5 w-3.5" />}>
-                Educational AI Healthcare Intelligence
-              </Badge>
-
-              <h1 className="font-display text-4xl leading-[1.08] font-extrabold tracking-tight text-midnight-navy sm:text-5xl xl:text-[3.5rem]">
-                Your Symptoms Deserve Better Understanding.
-              </h1>
-
-              <p className="max-w-xl text-base leading-relaxed text-slate-muted sm:text-lg">
-                Explore possible health conditions through intelligent symptom analysis
-                powered by machine learning. Designed for clarity, transparency, and
-                responsible health awareness.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3.5 pt-1">
-                <Link to="/symptom-checker">
-                  <Button
-                    variant="primary"
-                    size="lg"
-                    rightIcon={<ArrowRight className="h-4 w-4" />}
-                  >
-                    Start Symptom Analysis
-                  </Button>
-                </Link>
-                <a href="#how-it-works">
-                  <Button variant="outline" size="lg">
-                    Explore How It Works
-                  </Button>
-                </a>
-              </div>
-
-              {/* Editorial Clinical Image Inset */}
-              <div className="flex items-center gap-4 rounded-2xl border border-border-subtle bg-pure-white/90 p-3 shadow-card sm:max-w-md">
-                <img
-                  src={clinicalConsultImg}
-                  alt="Physician speaking calmly with a patient in a bright clinical consultation room"
-                  width={1344}
-                  height={756}
-                  className="h-16 w-24 shrink-0 rounded-xl object-cover"
-                />
-                <div className="text-xs leading-relaxed text-slate-muted">
-                  <p className="font-semibold text-midnight-navy">
-                    Built to support informed doctor visits
-                  </p>
-                  <p className="mt-0.5">
-                    Educational prototype only — never replaces clinical diagnosis or
-                    emergency care.
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Right Custom Medical Intelligence Visual */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.55, delay: 0.08, ease: CLINICAL_EASE }}
-              className="lg:col-span-6"
+              HOW MEDICARE WORKS
+            </p>
+            <h2
+              className="text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl"
+              style={{ fontFamily: 'var(--font-serif-editorial)' }}
             >
-              <MedicalIntelligenceVisual />
-            </motion.div>
-          </div>
-        </Container>
-      </section>
-
-      {/* Trust and Safety Strip */}
-      <section className="border-b border-border-subtle bg-pure-white py-8">
-        <Container>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {TRUST_CAPABILITIES.map((item) => {
-              const Icon = item.icon
-              return (
-                <div key={item.title} className="flex items-start gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-soft-blue-grey text-royal-cobalt">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <h2 className="font-display text-sm font-bold text-midnight-navy">
-                      {item.title}
-                    </h2>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-muted">
-                      {item.detail}
-                    </p>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </Container>
-      </section>
-
-      {/* How MediCare Works */}
-      <RevealSection className="py-16 sm:py-24">
-        <Container>
-          <div id="how-it-works" className="scroll-mt-24">
-            <div className="max-w-2xl space-y-3">
-              <Badge variant="cobalt">Guided Workflow</Badge>
-              <h2 className="font-display text-3xl font-extrabold text-midnight-navy sm:text-4xl">
-                How MediCare Works
-              </h2>
-              <p className="text-base text-slate-muted">
-                Four transparent stages designed to keep safety screening independent and
-                machine learning outputs clearly contextualized.
-              </p>
-            </div>
-
-            <StaggerGrid className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-              {WORKFLOW_STEPS.map((step, index) => (
-                <StaggerItem key={step.num}>
-                  <Card
-                    surface={index === 1 ? 'ice' : 'elevated'}
-                    padding="lg"
-                    interactive
-                    className="relative flex h-full flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="font-display text-2xl font-extrabold text-royal-cobalt tabular-nums">
-                          {step.num}
-                        </span>
-                        <span className="h-2 w-2 rounded-full bg-medical-teal" aria-hidden="true" />
-                      </div>
-                      <h3 className="mt-4 font-display text-lg font-bold text-midnight-navy">
-                        {step.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-slate-muted">
-                        {step.body}
-                      </p>
-                    </div>
-                  </Card>
-                </StaggerItem>
-              ))}
-            </StaggerGrid>
-          </div>
-        </Container>
-      </RevealSection>
-
-      {/* Feature Showcase — Varied Editorial Compositions */}
-      <RevealSection className="border-y border-border-subtle bg-soft-blue-grey/60 py-16 sm:py-24">
-        <Container className="space-y-10">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div className="max-w-2xl space-y-3">
-              <Badge variant="teal">Core Capabilities</Badge>
-              <h2 className="font-display text-3xl font-extrabold text-midnight-navy sm:text-4xl">
-                Built for Clinical Clarity & Technical Honesty
-              </h2>
-            </div>
-            <Link to="/analytics">
-              <Button variant="outline" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                Inspect Model Metrics
-              </Button>
-            </Link>
-          </div>
-
-          <div className="grid gap-6 lg:grid-cols-12">
-            {/* Editorial Highlight Card with Real Laboratory Asset */}
-            <Card
-              surface="elevated"
-              padding="none"
-              className="overflow-hidden lg:col-span-7"
-            >
-              <div className="grid h-full sm:grid-cols-12">
-                <div className="relative sm:col-span-5">
-                  <img
-                    src={medicalLabImg}
-                    alt="Modern clinical research and biomedical analysis laboratory"
-                    width={1344}
-                    height={756}
-                    loading="lazy"
-                    className="h-56 w-full object-cover sm:h-full"
-                  />
-                </div>
-                <div className="flex flex-col justify-between p-6 sm:col-span-7 sm:p-7">
-                  <div className="space-y-3">
-                    <Badge variant="cobalt">Smart Symptom Analysis</Badge>
-                    <h3 className="font-display text-xl font-bold text-midnight-navy">
-                      Dataset-Aligned Feature Encoding & Ranked Predictions
-                    </h3>
-                    <p className="text-sm leading-relaxed text-slate-muted">
-                      Every selectable symptom maps directly to verified training vocabulary
-                      columns. Uncalibrated classifier scores are ranked transparently with
-                      matched symptom evidence and abstention safeguards.
-                    </p>
-                  </div>
-                  <div className="mt-6 flex flex-wrap gap-2">
-                    <Link to="/symptom-checker">
-                      <Button variant="primary" size="sm">
-                        Open Symptom Checker
-                      </Button>
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </Card>
-
-            {/* Emergency Awareness Panel */}
-            <Card surface="sand" padding="lg" className="flex flex-col justify-between lg:col-span-5">
-              <div className="space-y-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-urgent text-pure-white">
-                  <ShieldAlert className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <h3 className="font-display text-xl font-bold text-midnight-navy">
-                  Independent Emergency Awareness
-                </h3>
-                <p className="text-sm leading-relaxed text-deep-ink/85">
-                  Critical red-flag screening runs independently before machine learning
-                  inference, displaying immediate emergency contacts including India{' '}
-                  <strong>112 / 108</strong> without waiting on prediction responses.
-                </p>
-              </div>
-              <p className="mt-5 flex items-center gap-2 text-xs font-medium text-caution">
-                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Never obscures or delays urgent warnings with motion</span>
-              </p>
-            </Card>
-
-            {/* Disease Library Card */}
-            <Card surface="elevated" padding="lg" interactive className="lg:col-span-4">
-              <BookOpen className="h-6 w-6 text-royal-cobalt" aria-hidden="true" />
-              <h3 className="mt-4 font-display text-lg font-bold text-midnight-navy">
-                Disease Knowledge Library
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-muted">
-                Browse A–Z condition briefs covering causes, risk factors, and warning signs
-                referencing WHO and NHS educational guidance.
-              </p>
-              <Link
-                to="/diseases"
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-royal-cobalt hover:underline"
-              >
-                Explore Library <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Card>
-
-            {/* ML Performance Analytics */}
-            <Card surface="mint" padding="lg" interactive className="lg:col-span-4">
-              <BarChart3 className="h-6 w-6 text-medical-teal-dark" aria-hidden="true" />
-              <h3 className="mt-4 font-display text-lg font-bold text-midnight-navy">
-                ML Performance Analytics
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-deep-ink/85">
-                Compare Decision Tree, Random Forest, and Bernoulli Naive Bayes on held-out
-                test metrics, confusion matrices, and dataset limitations.
-              </p>
-              <Link
-                to="/analytics"
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-medical-teal-dark hover:underline"
-              >
-                View Benchmarks <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Card>
-
-            {/* Health Information & Terminology */}
-            <Card surface="elevated" padding="lg" interactive className="lg:col-span-4">
-              <Stethoscope className="h-6 w-6 text-medical-teal" aria-hidden="true" />
-              <h3 className="mt-4 font-display text-lg font-bold text-midnight-navy">
-                Health Insights & Education
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-muted">
-                Learn preventive health fundamentals, clinical literacy, and clarify medical
-                terms with our non-diagnostic educational helper.
-              </p>
-              <Link
-                to="/insights"
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-royal-cobalt hover:underline"
-              >
-                Read Health Insights <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Card>
-          </div>
-        </Container>
-      </RevealSection>
-
-      {/* AI Technology Pipeline Architecture (Dark Surface) */}
-      <RevealSection className="bg-dark-surface py-16 text-pure-white sm:py-24">
-        <Container className="space-y-10">
-          <div className="max-w-2xl space-y-3">
-            <Badge variant="dark" icon={<Cpu className="h-3.5 w-3.5 text-medical-teal" />}>
-              Machine Learning Pipeline
-            </Badge>
-            <h2 className="font-display text-3xl font-extrabold text-pure-white sm:text-4xl">
-              From Symptom Selection to Transparent Classification
+              Structured Clinical Workflow.
             </h2>
-            <p className="text-base text-white/75">
-              Trained models use identical preprocessing pipelines during offline evaluation
-              and real-time FastAPI inference, preventing feature skew or data leakage.
+            <p className="text-[15px] leading-relaxed text-[#A1A1AA] sm:text-[17px]">
+              Four transparent stages designed to keep urgent safety screening independent
+              and machine learning outputs clearly contextualized.
             </p>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-5">
-            {PIPELINE_STAGES.map((stage, idx) => {
-              const Icon = stage.icon
-              return (
-                <div
-                  key={stage.label}
-                  className="relative flex flex-col justify-between rounded-2xl border border-white/10 bg-midnight-navy/90 p-5"
+          <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+            {WORKFLOW_STEPS.map((step) => (
+              <div
+                key={step.num}
+                className="obsidian-glass flex h-full flex-col justify-between rounded-2xl p-6 transition-colors duration-200 hover:border-[#35C6B0]/40"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span
+                      className="text-xl font-semibold text-[#6D8CFF] tabular-nums"
+                      style={{ fontFamily: 'var(--font-mono-tech)' }}
+                    >
+                      {step.num}
+                    </span>
+                    <span className="h-2 w-2 rounded-full bg-[#35C6B0]" aria-hidden="true" />
+                  </div>
+                  <h3 className="mt-5 text-lg font-semibold text-white">{step.title}</h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#A1A1AA]">{step.body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Transparent ML Architecture Strip */}
+          <div className="mt-14 rounded-3xl border border-white/10 bg-[#05070B]/85 p-6 sm:p-8">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <p
+                  className="text-[11px] tracking-[0.2em] text-[#35C6B0] uppercase"
+                  style={{ fontFamily: 'var(--font-mono-tech)' }}
                 >
-                  <div>
+                  MACHINE LEARNING ARCHITECTURE
+                </p>
+                <h3
+                  className="mt-2 text-2xl font-semibold text-white sm:text-3xl"
+                  style={{ fontFamily: 'var(--font-serif-editorial)' }}
+                >
+                  From Validated Input to Ranked Possibilities
+                </h3>
+              </div>
+              <Link
+                to="/analytics"
+                className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.16em] text-[#B8C9E8] uppercase hover:text-[#35C6B0]"
+                style={{ fontFamily: 'var(--font-mono-tech)' }}
+              >
+                <span>INSPECT MODEL METRICS</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="mt-7 grid gap-4 md:grid-cols-5">
+              {PIPELINE_STAGES.map((stage, idx) => {
+                const Icon = stage.icon
+                return (
+                  <div
+                    key={stage.label}
+                    className="rounded-2xl border border-white/10 bg-[#18243A]/45 p-4"
+                  >
                     <div className="flex items-center justify-between">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-medical-teal">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <span className="font-mono text-xs text-white/45">
+                      <Icon className="h-4 w-4 text-[#35C6B0]" aria-hidden="true" />
+                      <span
+                        className="text-[10px] text-[#A1A1AA]"
+                        style={{ fontFamily: 'var(--font-mono-tech)' }}
+                      >
                         0{idx + 1}
                       </span>
                     </div>
-                    <h3 className="mt-4 font-display text-base font-bold text-pure-white">
-                      {stage.label}
-                    </h3>
-                    <p className="mt-1 text-xs text-white/70">{stage.sub}</p>
+                    <p className="mt-3 text-sm font-semibold text-white">{stage.label}</p>
+                    <p className="mt-1 text-xs text-[#A1A1AA]">{stage.sub}</p>
                   </div>
-                  {idx < PIPELINE_STAGES.length - 1 && (
-                    <ArrowRight
-                      className="mt-4 hidden h-4 w-4 text-medical-teal md:block"
-                      aria-hidden="true"
-                    />
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </Container>
-      </RevealSection>
-
-      {/* Final CTA Section */}
-      <RevealSection className="bg-porcelain py-16 sm:py-24">
-        <Container>
-          <Card
-            surface="ice"
-            padding="lg"
-            className="flex flex-col items-start justify-between gap-6 border-royal-cobalt/20 sm:flex-row sm:items-center sm:p-10"
-          >
-            <div className="max-w-xl space-y-2">
-              <h2 className="font-display text-2xl font-extrabold text-midnight-navy sm:text-3xl">
-                Take the First Step Towards Better Health Awareness.
-              </h2>
-              <p className="text-sm text-deep-ink/80 sm:text-base">
-                No account required to explore symptoms. Optional accounts let you review
-                saved educational summaries anytime.
-              </p>
+                )
+              })}
             </div>
-            <Link to="/symptom-checker" className="shrink-0">
-              <Button
-                variant="primary"
-                size="lg"
-                rightIcon={<ArrowRight className="h-4 w-4" />}
-              >
-                Check Your Symptoms
-              </Button>
+          </div>
+
+          {/* Independent Emergency & Educational Notice */}
+          <div className="mt-10 flex flex-col items-start justify-between gap-5 rounded-2xl border border-red-400/25 bg-red-950/20 p-6 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-3.5">
+              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-400" aria-hidden="true" />
+              <div className="space-y-1 text-xs leading-relaxed text-[#B8C9E8] sm:text-sm">
+                <p className="font-semibold text-white">
+                  Educational Information Only — Not a Medical Diagnosis
+                </p>
+                <p>
+                  MediCare never replaces qualified clinical evaluation. For severe chest
+                  pain, breathing difficulty, sudden weakness, or fainting, contact emergency
+                  services immediately (India: <strong className="text-white">112 / 108</strong>{' '}
+                  • International: 911 / 999).
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/symptom-checker"
+              className="shrink-0 rounded-full border border-white/20 bg-white/[0.06] px-5 py-2.5 text-xs font-medium tracking-[0.14em] text-white uppercase transition-colors hover:bg-[#35C6B0] hover:text-[#05070B]"
+              style={{ fontFamily: 'var(--font-mono-tech)' }}
+            >
+              START ANALYSIS
             </Link>
-          </Card>
-        </Container>
+          </div>
+        </div>
       </RevealSection>
     </PageTransition>
   )

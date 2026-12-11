@@ -23,6 +23,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (id.includes('node_modules/three')) return 'three-vendor'
           if (id.includes('node_modules/recharts')) return 'charts-vendor'
           if (id.includes('node_modules/framer-motion')) return 'motion-vendor'
           if (

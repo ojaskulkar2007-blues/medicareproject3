@@ -30,7 +30,18 @@
   --color-border-subtle: #DCE3ED;
   --color-border-strong: #C5D0E0;
 
+  --color-obsidian: #05070B;
+  --color-obsidian-surface: #0B1220;
+  --color-obsidian-cobalt: #6D8CFF;
+  --color-obsidian-teal: #35C6B0;
+  --color-obsidian-slate: #202B40;
+  --color-obsidian-navy: #18243A;
+  --color-obsidian-ice: #B8C9E8;
+  --color-obsidian-muted: #A1A1AA;
+
   --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-serif-editorial: "Cormorant Garamond", Georgia, serif;
+  --font-mono-tech: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-editorial: "DM Sans", "Inter", system-ui, sans-serif;
 
@@ -84,6 +95,21 @@
     linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
   background-size: 44px 44px;
+}
+
+.obsidian-glass {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+.hero-editorial-title {
+  font-family: var(--font-serif-editorial);
+  font-size: clamp(2.65rem, 5.6vw, 5.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
 }
 
 @media (prefers-reduced-motion: reduce) {

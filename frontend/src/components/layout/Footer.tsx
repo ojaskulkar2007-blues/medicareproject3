@@ -1,11 +1,13 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { BrandMark } from '@/components/ui/BrandMark'
 import { Container } from '@/components/ui/Container'
+import { cn } from '@/utils/cn'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
 const TECH_STACK = [
   'React 19 + TypeScript',
+  'Three.js WebGL',
   'Tailwind CSS',
   'Framer Motion',
   'FastAPI',
@@ -14,8 +16,16 @@ const TECH_STACK = [
 ]
 
 export function Footer() {
+  const location = useLocation()
+  const isHome = location.pathname === '/'
+
   return (
-    <footer className="border-t border-midnight-navy bg-midnight-navy text-pure-white">
+    <footer
+      className={cn(
+        'border-t text-pure-white',
+        isHome ? 'border-white/10 bg-[#05070B]' : 'border-midnight-navy bg-midnight-navy',
+      )}
+    >
       <Container className="py-14 lg:py-16">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-4">

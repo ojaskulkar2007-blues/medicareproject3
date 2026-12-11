@@ -52,4 +52,14 @@
   --mc-duration-fast: 180ms;
   --mc-duration-base: 320ms;
   --mc-duration-slow: 520ms;
+
+  /* Cinematic 3D Obsidian Theme Tokens */
+  --mc-obsidian: #05070B;
+  --mc-obsidian-elevated: #0B1220;
+  --mc-obsidian-cobalt: #6D8CFF;
+  --mc-obsidian-teal: #35C6B0;
+  --mc-obsidian-slate: #202B40;
+  --mc-obsidian-navy: #18243A;
+  --mc-obsidian-ice: #B8C9E8;
+  --mc-obsidian-muted: #A1A1AA;
 }

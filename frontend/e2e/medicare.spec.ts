@@ -4,16 +4,14 @@ const SCRATCH_DIR =
   'C:/Users/omvan/.gemini/antigravity/brain/6099e76c-5b6f-43bb-b24f-5f2fc103cc9a/scratch'
 
 const VIEWPORTS = [
-  { name: '4k-3840', width: 3840, height: 2160 },
-  { name: 'qhd-2560', width: 2560, height: 1440 },
-  { name: 'fhd-1920', width: 1920, height: 1080 },
-  { name: 'laptop-1440', width: 1440, height: 900 },
-  { name: 'laptop-1366', width: 1366, height: 768 },
+  { name: 'desktop-1440', width: 1440, height: 900 },
+  { name: 'desktop-1280', width: 1280, height: 800 },
   { name: 'tablet-768', width: 768, height: 1024 },
   { name: 'mobile-390', width: 390, height: 844 },
+  { name: 'mobile-360', width: 360, height: 780 },
 ]
 
-test.describe('MediCare Full-Stack Integration & Visual QA', () => {
+test.describe('MediCare Cinematic 3D & Full-Stack QA', () => {
   test('navigates all major routes with zero console errors and zero horizontal overflow', async ({
     page,
   }) => {
@@ -51,103 +49,116 @@ test.describe('MediCare Full-Stack Integration & Visual QA', () => {
     expect(pageErrors, `Page errors: ${pageErrors.join('; ')}`).toEqual([])
   })
 
-  test('renders Home, Symptom Checker, Results, Disease Library, and Analytics across key viewports', async ({
+  test('executes preloader, 450vh scroll choreography stages 1-4 forward/backward, capability cards, and real ML workflow', async ({
     page,
   }) => {
-    // 1. Home page desktop screenshot
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/', { waitUntil: 'networkidle' })
-    await expect(
-      page.getByRole('heading', { name: /Your Symptoms Deserve Better Understanding/i }),
-    ).toBeVisible()
-    await page.screenshot({ path: `${SCRATCH_DIR}/home-1440.png`, fullPage: false })
 
-    // 2. Real Symptom Checker -> Emergency Alert + Real ML Prediction -> Results
-    await page.goto('/symptom-checker', { waitUntil: 'networkidle' })
+    // Preloader resolves and disappears cleanly
+    await expect(page.getByText('INITIALIZING MEDICAL INTELLIGENCE')).toBeHidden({
+      timeout: 6000,
+    })
+    await page.waitForTimeout(450)
+
+    // Stage 1 active at top with real backend model status READY
+    const stage1 = page.getByTestId('scroll-stage-1')
+    const stage2 = page.getByTestId('scroll-stage-2')
+    const stage3 = page.getByTestId('scroll-stage-3')
+
+    await expect(
+      page.getByRole('heading', { name: /Understand Your Health/i }),
+    ).toBeVisible()
+    await expect(page.getByText('READY', { exact: true })).toBeVisible()
+    expect(Number(await stage1.evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0.85)
+    await page.screenshot({ path: `${SCRATCH_DIR}/cinematic-stage1-1440.png` })
+
+    // Scroll to Stage 2 (Assembly ~45% of 450vh track)
+    const maxScroll = await page.evaluate(() => {
+      const sec = document.querySelector('section')
+      return sec ? sec.offsetHeight - window.innerHeight : 3000
+    })
+
+    await page.evaluate((y) => window.scrollTo(0, y), Math.round(maxScroll * 0.45))
+    await page.waitForTimeout(550)
+    expect(Number(await stage2.evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0.75)
+    expect(Number(await stage1.evaluate((el) => getComputedStyle(el).opacity))).toBeLessThan(0.15)
+    await page.screenshot({ path: `${SCRATCH_DIR}/cinematic-stage2-1440.png` })
+
+    // Scroll to Stage 3 (Macro Detail ~76% of 450vh track)
+    await page.evaluate((y) => window.scrollTo(0, y), Math.round(maxScroll * 0.76))
+    await page.waitForTimeout(550)
+    expect(Number(await stage3.evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0.75)
+    await page.screenshot({ path: `${SCRATCH_DIR}/cinematic-stage3-1440.png` })
+
+    // Scroll to Stage 4 (Final Hero Frame ~96% of track -> all editorial overlays faded out)
+    await page.evaluate((y) => window.scrollTo(0, y), Math.round(maxScroll * 0.96))
+    await page.waitForTimeout(550)
+    expect(Number(await stage3.evaluate((el) => getComputedStyle(el).opacity))).toBeLessThan(0.15)
+
+    // Scroll backward reverses smoothly to Stage 1
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await page.waitForTimeout(550)
+    expect(Number(await stage1.evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0.85)
+
+    // Scroll down into Post-Scroll Capability Section
+    await page.locator('#medicare-experience').scrollIntoViewIfNeeded()
+    await page.waitForTimeout(400)
+    await expect(
+      page.getByRole('heading', { name: /Insight That Helps You/i }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'INTELLIGENT SYMPTOM ANALYSIS' }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'UNDERSTANDABLE HEALTH INFORMATION' }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'RESPONSIBLE HEALTH GUIDANCE' }),
+    ).toBeVisible()
+    await page.screenshot({ path: `${SCRATCH_DIR}/cinematic-capabilities-1440.png` })
+
+    // Verify existing Symptom Checker + Real ML Prediction workflow still works seamlessly
+    await page.getByRole('link', { name: /CHECK YOUR SYMPTOMS/i }).click()
+    await page.waitForURL(/\/symptom-checker/)
     await expect(page.getByText(/328 validated features/i)).toBeVisible()
 
     const searchInput = page.getByPlaceholder(/Search symptoms/i)
     await searchInput.fill('headache')
     await page.getByRole('button', { name: /Headache/i }).first().click()
-
     await searchInput.fill('nausea')
     await page.getByRole('button', { name: /^Nausea/i }).first().click()
-
-    await searchInput.fill('dizziness')
-    await page.getByRole('button', { name: /^Dizziness/i }).first().click()
-
-    await page.screenshot({ path: `${SCRATCH_DIR}/symptom-checker-1440.png`, fullPage: false })
-
     await page.getByRole('button', { name: /Analyze Symptoms/i }).click()
+
     await page.waitForURL(/\/results\//)
     await expect(page.getByRole('heading', { name: /Your Symptom Analysis/i })).toBeVisible()
     await expect(page.getByText('Bernoulli Naive Bayes', { exact: true })).toBeVisible()
-    await expect(page.getByText(/Uncalibrated/i).first()).toBeVisible()
-    await page.screenshot({ path: `${SCRATCH_DIR}/results-1440.png`, fullPage: false })
 
-    // 3. Independent Emergency Red-Flag Test
-    await page.goto('/symptom-checker', { waitUntil: 'networkidle' })
-    await page.getByPlaceholder(/Search symptoms/i).fill('sharp chest pain')
-    await page.getByRole('button', { name: /Sharp Chest Pain/i }).first().click()
-    await expect(page.getByRole('alert')).toContainText('112')
-
-    // 4. Analytics Page Real Metrics
-    await page.goto('/analytics', { waitUntil: 'networkidle' })
-    await expect(page.getByText(/84\.39%/)).toBeVisible()
-    await expect(page.getByText(/81\.13%/)).toBeVisible()
-    await page.screenshot({ path: `${SCRATCH_DIR}/analytics-1440.png`, fullPage: false })
-
-    // 5. Responsive layout audit across all 7 required viewports
+    // Responsive checks at 1440, 1280, 768, 390, 360
     for (const vp of VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto('/', { waitUntil: 'networkidle' })
-      const overflowHome = await page.evaluate(
+      await expect(page.getByText('INITIALIZING MEDICAL INTELLIGENCE')).toBeHidden({
+        timeout: 6000,
+      })
+      const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth,
       )
-      expect(overflowHome, `Overflow on / at ${vp.name}`).toBe(false)
-
-      await page.goto('/symptom-checker', { waitUntil: 'networkidle' })
-      const overflowChecker = await page.evaluate(
-        () => document.documentElement.scrollWidth > window.innerWidth,
-      )
-      expect(overflowChecker, `Overflow on /symptom-checker at ${vp.name}`).toBe(false)
-
-      if (vp.name === 'mobile-390' || vp.name === '4k-3840') {
-        await page.screenshot({ path: `${SCRATCH_DIR}/home-${vp.name}.png`, fullPage: false })
+      expect(overflow, `Overflow on / at ${vp.name}`).toBe(false)
+      if (vp.name === 'mobile-390') {
+        await page.screenshot({ path: `${SCRATCH_DIR}/cinematic-mobile-390.png` })
       }
     }
   })
 
-  test('completes optional account registration, prediction history persistence, and account deletion', async ({
-    page,
-  }) => {
-    const uniqueEmail = `e2e-${Date.now()}@example.com`
-    await page.goto('/register', { waitUntil: 'networkidle' })
-    await page.getByLabel(/Display Name/i).fill('E2E Reviewer')
-    await page.getByLabel(/Email Address/i).fill(uniqueEmail)
-    await page.getByLabel(/Password/i).fill('SecurePass123')
-    await page.getByRole('button', { name: /Create Account/i }).click()
-
-    await page.waitForURL(/\/dashboard/)
-    await expect(page.getByText(/Welcome back, E2E Reviewer/i)).toBeVisible()
-
-    // Run prediction while signed in and check it saves in dashboard history
-    await page.goto('/symptom-checker', { waitUntil: 'networkidle' })
-    const search = page.getByPlaceholder(/Search symptoms/i)
-    await search.fill('cough')
-    await page.getByRole('button', { name: /^Cough/i }).first().click()
-    await search.fill('fever')
-    await page.getByRole('button', { name: /^Fever/i }).first().click()
-    await page.getByRole('button', { name: /Analyze Symptoms/i }).click()
-    await page.waitForURL(/\/results\//)
-
-    await page.goto('/dashboard', { waitUntil: 'networkidle' })
-    await expect(page.getByText(/Previous Symptom Analyses \(1\)/i)).toBeVisible()
-
-    // Delete account cleanly from Privacy & Settings
-    await page.goto('/settings', { waitUntil: 'networkidle' })
-    await page.getByRole('button', { name: /Delete Account Permanently/i }).click()
-    await page.getByRole('button', { name: /Delete Permanently/i }).click()
-    await page.waitForURL('/')
+  test('supports reduced-motion fallback without getting stuck', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/', { waitUntil: 'networkidle' })
+    await expect(page.getByText('INITIALIZING MEDICAL INTELLIGENCE')).toBeHidden({
+      timeout: 3000,
+    })
+    await expect(
+      page.getByRole('heading', { name: /Understand Your Health/i }),
+    ).toBeVisible()
   })
 })

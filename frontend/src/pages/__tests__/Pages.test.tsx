@@ -26,25 +26,45 @@ describe('Phase 3 Core Pages & Safety Logic', () => {
     localStorage.clear()
   })
 
-  it('renders HomePage hero copy and factual capabilities without fake stats', async () => {
+  it('renders HomePage cinematic 3D stages, live backend status, and capability cards without fake metrics', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => ({ user: null }),
+      vi.fn().mockImplementation(async (url: string) => {
+        if (url.includes('/health')) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              status: 'ok',
+              database: 'connected',
+              ml_ready: true,
+              active_model: 'Bernoulli Naive Bayes',
+              symptom_count: 328,
+              disease_count: 12,
+            }),
+          }
+        }
+        return { ok: true, status: 200, json: async () => ({ user: null }) }
       }),
     )
     render(withProviders(<HomePage />))
 
     await waitFor(() =>
       expect(
-        screen.getByRole('heading', { name: /Your Symptoms Deserve Better Understanding/i }),
+        screen.getByRole('heading', { name: /Understand Your Health/i }),
       ).toBeInTheDocument(),
     )
-    expect(screen.getByText(/Machine Learning Based/i)).toBeInTheDocument()
-    expect(screen.getByText(/Transparent Predictions/i)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Start Symptom Analysis/i })).toHaveAttribute(
+    await waitFor(() => expect(screen.getByText('READY')).toBeInTheDocument())
+    expect(
+      screen.getByRole('heading', { name: 'INTELLIGENT SYMPTOM ANALYSIS' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'UNDERSTANDABLE HEALTH INFORMATION' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'RESPONSIBLE HEALTH GUIDANCE' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /CHECK YOUR SYMPTOMS/i })).toHaveAttribute(
       'href',
       '/symptom-checker',
     )
