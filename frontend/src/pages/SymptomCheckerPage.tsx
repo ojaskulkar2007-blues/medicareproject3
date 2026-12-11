@@ -15,9 +15,11 @@ import {
   X,
 } from 'lucide-react'
 import { chipSpringVariants } from '@/animations/motion'
+import { AnatomicalBodyScanner } from '@/components/cinematic/AnatomicalBodyScanner'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { CircularScoreRing } from '@/components/ui/CircularScoreRing'
 import { Container } from '@/components/ui/Container'
 import { SelectField, TextareaField } from '@/components/ui/FormControls'
 import { PageTransition } from '@/components/ui/MotionPrimitives'
@@ -108,7 +110,6 @@ export function SymptomCheckerPage() {
     }
   }, [])
 
-  // Independent real-time emergency red-flag check (never waits for ML model)
   const redFlagNotice = useMemo(
     () =>
       evaluateLocalRedFlags(
@@ -154,6 +155,25 @@ export function SymptomCheckerPage() {
     }
     return map
   }, [catalog])
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<SymptomCategory, number> = {
+      General: 0,
+      Respiratory: 0,
+      Digestive: 0,
+      Neurological: 0,
+      Skin: 0,
+      Musculoskeletal: 0,
+      Cardiovascular: 0,
+    }
+    for (const col of selectedSymptoms) {
+      const meta = symptomDisplayMap.get(col)
+      if (meta && meta.category in counts) {
+        counts[meta.category] += 1
+      }
+    }
+    return counts
+  }, [selectedSymptoms, symptomDisplayMap])
 
   const toggleSymptom = (datasetColumn: string) => {
     setValidationMessage(null)
@@ -236,18 +256,26 @@ export function SymptomCheckerPage() {
     <PageTransition>
       <div className="py-10 sm:py-14">
         <Container className="space-y-8">
-          {/* Header */}
-          <div className="flex flex-col justify-between gap-4 border-b border-border-subtle pb-6 lg:flex-row lg:items-end">
-            <div className="max-w-2xl space-y-2.5">
-              <Badge variant="cobalt" icon={<Sparkles className="h-3.5 w-3.5" />}>
-                No Account Required
-              </Badge>
-              <h1 className="font-display text-3xl font-extrabold text-midnight-navy sm:text-4xl">
+          {/* Futuristic Diagnostic Console Header */}
+          <div className="clinical-glass flex flex-col justify-between gap-5 rounded-3xl p-6 sm:p-8 lg:flex-row lg:items-end">
+            <div className="max-w-2xl space-y-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Badge variant="cobalt" icon={<Sparkles className="h-3.5 w-3.5" />}>
+                  No Account Required
+                </Badge>
+                <span
+                  className="text-[11px] tracking-[0.18em] text-[#36D6C0] uppercase tabular-nums"
+                  style={{ fontFamily: 'var(--font-mono-tech)' }}
+                >
+                  {catalog.length > 0 ? `${catalog.length} VALIDATED FEATURES` : 'LOADING VOCABULARY'}
+                </span>
+              </div>
+              <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl">
                 Symptom Analysis Workbench
               </h1>
-              <p className="text-sm leading-relaxed text-slate-muted sm:text-base">
-                Select validated symptoms from the dataset vocabulary below. Emergency
-                warning signs are screened independently before machine learning inference.
+              <p className="text-sm leading-relaxed text-[#9BA9BD] sm:text-base">
+                Search verified clinical symptoms or click anatomical body zones below.
+                Urgent warning signs are screened independently before ML classification.
               </p>
             </div>
             <div className="w-full sm:w-64">
@@ -266,7 +294,7 @@ export function SymptomCheckerPage() {
             </div>
           </div>
 
-          {/* Independent Instant Emergency Red-Flag Alert */}
+          {/* Instant Independent Emergency Red-Flag Alert */}
           {redFlagNotice.triggered && (
             <StatusBanner
               tone="urgent"
@@ -278,34 +306,48 @@ export function SymptomCheckerPage() {
                   <p className="text-xs font-semibold">
                     Flagged indicators: {redFlagNotice.matched_red_flags.join(' • ')}
                   </p>
-                  <p className="text-xs opacity-80">{redFlagNotice.disclaimer}</p>
+                  <p className="text-xs opacity-85">{redFlagNotice.disclaimer}</p>
                 </div>
               }
             />
           )}
 
-          {/* Main 2-Column Desktop Layout */}
-          <div className="grid gap-8 lg:grid-cols-12">
-            {/* Left Column: Search, Categories, Symptoms, Context Details */}
-            <div className="space-y-6 lg:col-span-7">
-              <Card surface="elevated" padding="lg" className="space-y-5">
+          {/* 3-Zone Responsive Futuristic Diagnostic Layout */}
+          <div className="grid gap-6 lg:grid-cols-12">
+            {/* Anatomical Context Panel */}
+            <div className="lg:col-span-3">
+              <div className="lg:sticky lg:top-24">
+                <AnatomicalBodyScanner
+                  activeCategory={activeCategory}
+                  onSelectCategory={setActiveCategory}
+                  categoryCounts={categoryCounts}
+                />
+              </div>
+            </div>
+
+            {/* Center Workspace: Search, Category Pills, Symptoms & Context */}
+            <div className="space-y-6 lg:col-span-5">
+              <Card surface="glass" padding="lg" className="space-y-5">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-display text-lg font-bold text-midnight-navy">
+                  <h2 className="font-display text-lg font-bold text-[#F4F7FC]">
                     1. Search & Select Symptoms
                   </h2>
-                  <span className="text-xs font-medium text-slate-muted tabular-nums">
-                    {catalog.length > 0 ? `${catalog.length} validated features` : 'Loading vocabulary'}
+                  <span
+                    className="text-[11px] font-medium text-[#9BA9BD] tabular-nums"
+                    style={{ fontFamily: 'var(--font-mono-tech)' }}
+                  >
+                    {filteredSymptoms.length} shown
                   </span>
                 </div>
 
-                {/* Search Input + Suggestions Dropdown */}
+                {/* Search Input + Animated Frosted Suggestions Dropdown */}
                 <div className="relative">
                   <label htmlFor="symptom-search-input" className="sr-only">
                     Search symptoms
                   </label>
                   <div className="relative flex items-center">
                     <Search
-                      className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-subtle"
+                      className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#64748B]"
                       aria-hidden="true"
                     />
                     <input
@@ -313,8 +355,8 @@ export function SymptomCheckerPage() {
                       type="search"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search symptoms (e.g., headache, fever, skin rash, cough)..."
-                      className="w-full rounded-xl border border-border-strong bg-porcelain/60 py-3 pr-4 pl-10 text-sm text-deep-ink placeholder:text-slate-subtle focus:border-royal-cobalt focus:bg-pure-white focus:outline-none focus:ring-2 focus:ring-royal-cobalt/20"
+                      placeholder="Search symptoms (e.g., headache, fever, cough)..."
+                      className="w-full rounded-xl border border-[rgba(148,163,184,0.22)] bg-[#090D14]/90 py-3 pr-4 pl-10 text-sm text-[#F4F7FC] placeholder:text-[#64748B] focus:border-[#7B9CFF] focus:bg-[#101722] focus:outline-none focus:ring-2 focus:ring-[#7B9CFF]/25"
                     />
                   </div>
 
@@ -322,7 +364,7 @@ export function SymptomCheckerPage() {
                     <div
                       role="listbox"
                       aria-label="Symptom suggestions"
-                      className="mt-2 rounded-xl border border-border-subtle bg-pure-white p-1.5 shadow-elevated"
+                      className="clinical-glass-strong mt-2 rounded-xl p-1.5"
                     >
                       {searchSuggestions.map((item) => (
                         <button
@@ -331,14 +373,14 @@ export function SymptomCheckerPage() {
                           role="option"
                           aria-selected={false}
                           onClick={() => addSymptomUnique(item.dataset_column)}
-                          className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-ice-blue cursor-pointer"
+                          className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-[#7B9CFF]/15 cursor-pointer"
                         >
-                          <span className="font-medium text-midnight-navy">
+                          <span className="font-medium text-[#F4F7FC]">
                             {item.display_name}
                           </span>
-                          <span className="flex items-center gap-2 text-xs text-slate-muted">
+                          <span className="flex items-center gap-2 text-xs text-[#9BA9BD]">
                             <span>{item.category}</span>
-                            <Plus className="h-3.5 w-3.5 text-royal-cobalt" />
+                            <Plus className="h-3.5 w-3.5 text-[#36D6C0]" />
                           </span>
                         </button>
                       ))}
@@ -346,11 +388,11 @@ export function SymptomCheckerPage() {
                   )}
                 </div>
 
-                {/* Category Filters */}
+                {/* Clinical Category Filter Tabs */}
                 <div
                   role="tablist"
                   aria-label="Filter symptoms by clinical system"
-                  className="flex flex-wrap gap-2"
+                  className="flex flex-wrap gap-1.5"
                 >
                   {CATEGORIES.map((category) => {
                     const active = activeCategory === category
@@ -362,10 +404,10 @@ export function SymptomCheckerPage() {
                         aria-selected={active}
                         onClick={() => setActiveCategory(category)}
                         className={cn(
-                          'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer',
+                          'rounded-full border px-3 py-1.5 text-xs font-medium transition-all cursor-pointer',
                           active
-                            ? 'border-midnight-navy bg-midnight-navy text-pure-white shadow-xs'
-                            : 'border-border-subtle bg-soft-blue-grey/70 text-deep-ink hover:bg-soft-blue-grey',
+                            ? 'border-[#7B9CFF]/60 bg-[#7B9CFF]/20 text-[#F4F7FC] shadow-[0_0_14px_rgba(123,156,255,0.25)]'
+                            : 'border-[rgba(148,163,184,0.16)] bg-[#090D14]/80 text-[#9BA9BD] hover:border-[rgba(148,163,184,0.3)] hover:text-[#F4F7FC]',
                         )}
                       >
                         {category}
@@ -374,7 +416,7 @@ export function SymptomCheckerPage() {
                   })}
                 </div>
 
-                {/* Symptom Grid / States */}
+                {/* Symptom Catalog Tiles */}
                 {loadingCatalog ? (
                   <div className="grid gap-2.5 sm:grid-cols-2">
                     {Array.from({ length: 8 }).map((_, idx) => (
@@ -400,16 +442,16 @@ export function SymptomCheckerPage() {
                     }
                   />
                 ) : filteredSymptoms.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-border-strong bg-soft-blue-grey/50 p-6 text-center">
-                    <AlertCircle className="mx-auto h-7 w-7 text-slate-muted" aria-hidden="true" />
-                    <p className="mt-2 font-display text-sm font-bold text-midnight-navy">
+                  <div className="rounded-2xl border border-dashed border-[rgba(148,163,184,0.22)] bg-[#090D14]/70 p-6 text-center">
+                    <AlertCircle className="mx-auto h-7 w-7 text-[#9BA9BD]" aria-hidden="true" />
+                    <p className="mt-2 font-display text-sm font-bold text-[#F4F7FC]">
                       No matching validated symptom found
                     </p>
-                    <p className="mt-1 text-xs text-slate-muted">
+                    <p className="mt-1 text-xs text-[#9BA9BD]">
                       Only symptoms present in the trained dataset vocabulary can be processed by
                       the model. Try clearing your filter or searching a broader term.
                     </p>
-                    {searchQuery && (
+                    {(searchQuery || activeCategory !== 'All') && (
                       <Button
                         variant="ghost"
                         size="sm"
@@ -424,7 +466,7 @@ export function SymptomCheckerPage() {
                     )}
                   </div>
                 ) : (
-                  <div className="grid max-h-[420px] gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
+                  <div className="grid max-h-[400px] gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
                     {filteredSymptoms.slice(0, 80).map((item) => {
                       const selected = selectedSymptoms.includes(item.dataset_column)
                       return (
@@ -436,16 +478,18 @@ export function SymptomCheckerPage() {
                           className={cn(
                             'flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-all cursor-pointer',
                             selected
-                              ? 'border-royal-cobalt bg-ice-blue text-midnight-navy font-medium ring-1 ring-royal-cobalt/30'
-                              : 'border-border-subtle bg-pure-white text-deep-ink hover:border-border-strong hover:bg-soft-blue-grey/50',
+                              ? 'border-[#36D6C0]/60 bg-[#36D6C0]/12 text-[#F4F7FC] shadow-[0_0_16px_rgba(54,214,192,0.16)]'
+                              : 'border-[rgba(148,163,184,0.14)] bg-[#090D14]/75 text-[#E2E8F0] hover:border-[#7B9CFF]/45 hover:bg-[#101722]',
                           )}
                         >
                           <div className="min-w-0">
-                            <span className="block truncate">{item.display_name}</span>
-                            <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-muted">
+                            <span className="block truncate font-medium">
+                              {item.display_name}
+                            </span>
+                            <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#9BA9BD]">
                               <span>{item.category}</span>
                               {item.is_red_flag && (
-                                <span className="inline-flex items-center gap-0.5 font-semibold text-urgent">
+                                <span className="inline-flex items-center gap-0.5 font-semibold text-red-400">
                                   <ShieldAlert className="h-3 w-3" aria-hidden="true" />
                                   Red-flag
                                 </span>
@@ -454,20 +498,20 @@ export function SymptomCheckerPage() {
                           </div>
                           <span
                             className={cn(
-                              'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border',
+                              'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors',
                               selected
-                                ? 'border-royal-cobalt bg-royal-cobalt text-pure-white'
-                                : 'border-border-strong bg-porcelain text-transparent',
+                                ? 'border-[#36D6C0] bg-[#36D6C0] text-[#05070B]'
+                                : 'border-[rgba(148,163,184,0.3)] bg-[#05070B] text-transparent',
                             )}
                             aria-hidden="true"
                           >
-                            <Check className="h-3.5 w-3.5" />
+                            <Check className="h-3.5 w-3.5 stroke-[2.6]" />
                           </span>
                         </button>
                       )
                     })}
                     {filteredSymptoms.length > 80 && (
-                      <p className="col-span-full pt-2 text-center text-xs text-slate-muted">
+                      <p className="col-span-full pt-2 text-center text-xs text-[#9BA9BD]">
                         Showing first 80 matching symptoms — refine your search query to narrow
                         further.
                       </p>
@@ -476,18 +520,17 @@ export function SymptomCheckerPage() {
                 )}
               </Card>
 
-              {/* Symptom Context Details */}
-              <Card surface="elevated" padding="lg" className="space-y-5">
+              {/* Context Details Card */}
+              <Card surface="glass" padding="lg" className="space-y-5">
                 <div className="space-y-1">
-                  <h2 className="font-display text-lg font-bold text-midnight-navy">
+                  <h2 className="font-display text-lg font-bold text-[#F4F7FC]">
                     2. Context & Symptom Details
                   </h2>
-                  <p className="text-xs leading-relaxed text-slate-muted">
-                    <strong>Model Input Transparency:</strong> Only validated symptoms above
-                    feed the machine learning feature vector. Duration, severity, frequency, and
-                    notes are used for independent safety messaging and your personal summary
-                    export—not as model inputs, and we intentionally do not collect age, sex, or
-                    personal medical histories here.
+                  <p className="text-xs leading-relaxed text-[#9BA9BD]">
+                    <strong className="text-[#F4F7FC]">Model Input Transparency:</strong> Only
+                    validated symptoms above feed the machine learning feature vector. Duration,
+                    severity, frequency, and notes inform independent safety guidance and your
+                    exported summary—and we never ask for age, sex, or clinical identity records.
                   </p>
                 </div>
 
@@ -542,97 +585,110 @@ export function SymptomCheckerPage() {
               </Card>
             </div>
 
-            {/* Right Column: Selected Summary, Completeness, Safety & CTA */}
-            <div className="lg:col-span-5">
-              <div className="sticky top-28 space-y-5">
+            {/* Right Sticky Diagnostic Vector Summary & Submission Panel */}
+            <div className="lg:col-span-4">
+              <div className="space-y-5 lg:sticky lg:top-24">
                 <Card surface="elevated" padding="lg" className="space-y-5">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center justify-between gap-3">
                     <div>
-                      <h2 className="font-display text-lg font-bold text-midnight-navy">
-                        Selected Symptoms
+                      <p
+                        className="text-[10px] tracking-[0.18em] text-[#7B9CFF] uppercase"
+                        style={{ fontFamily: 'var(--font-mono-tech)' }}
+                      >
+                        SYMPTOM VECTOR
+                      </p>
+                      <h2 className="mt-1 font-display text-lg font-bold text-[#F4F7FC]">
+                        Selected Symptoms ({selectedSymptoms.length})
                       </h2>
-                      <p className="text-xs text-slate-muted">
-                        Minimum {MIN_SYMPTOMS_REQUIRED} symptoms required for analysis
+                      <p className="text-xs text-[#9BA9BD]">
+                        Minimum {MIN_SYMPTOMS_REQUIRED} required for ML inference
                       </p>
                     </div>
-                    {selectedSymptoms.length > 0 && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={clearSelection}
-                        leftIcon={<Trash2 className="h-3.5 w-3.5" />}
-                      >
-                        Clear
-                      </Button>
+                    <CircularScoreRing
+                      value={completenessScore}
+                      size={64}
+                      strokeWidth={5}
+                      accentColor={completenessScore >= 70 ? '#36D6C0' : '#7B9CFF'}
+                      sublabel="READY"
+                    />
+                  </div>
+
+                  {/* Animated Selected Symptom Chips */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-[#9BA9BD]">
+                        Active Input Features
+                      </span>
+                      {selectedSymptoms.length > 0 && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={clearSelection}
+                          leftIcon={<Trash2 className="h-3.5 w-3.5" />}
+                        >
+                          Clear
+                        </Button>
+                      )}
+                    </div>
+
+                    {selectedSymptoms.length === 0 ? (
+                      <div className="rounded-xl border border-dashed border-[rgba(148,163,184,0.22)] bg-[#090D14]/70 p-5 text-center text-xs text-[#9BA9BD]">
+                        Select symptoms from the catalog or anatomical map to populate your feature vector.
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap gap-2">
+                        <AnimatePresence initial={false}>
+                          {selectedSymptoms.map((col) => {
+                            const meta = symptomDisplayMap.get(col)
+                            return (
+                              <motion.span
+                                key={col}
+                                variants={chipSpringVariants}
+                                initial="initial"
+                                animate="animate"
+                                exit="exit"
+                                layout
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[#7B9CFF]/40 bg-[#7B9CFF]/15 px-3 py-1.5 text-xs font-medium text-[#F4F7FC]"
+                              >
+                                <span>{meta?.display_name ?? col.replaceAll('_', ' ')}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleSymptom(col)}
+                                  aria-label={`Remove ${meta?.display_name ?? col}`}
+                                  className="rounded-full p-0.5 text-[#9BA9BD] hover:bg-white/15 hover:text-white cursor-pointer"
+                                >
+                                  <X className="h-3 w-3" />
+                                </button>
+                              </motion.span>
+                            )
+                          })}
+                        </AnimatePresence>
+                      </div>
                     )}
                   </div>
 
-                  {/* Completeness Bar */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-medium">
-                      <span className="text-slate-muted">Input Completeness</span>
-                      <span className="text-midnight-navy tabular-nums">
-                        {completenessScore}%
-                      </span>
-                    </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-soft-blue-grey">
-                      <div
-                        className="h-full rounded-full bg-medical-teal transition-all duration-300"
-                        style={{ width: `${completenessScore}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Animated Selected Chips */}
-                  {selectedSymptoms.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-border-strong bg-porcelain p-5 text-center text-xs text-slate-muted">
-                      Select symptoms from the catalog on the left to build your symptom vector.
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap gap-2">
-                      <AnimatePresence initial={false}>
-                        {selectedSymptoms.map((col) => {
-                          const meta = symptomDisplayMap.get(col)
-                          return (
-                            <motion.span
-                              key={col}
-                              variants={chipSpringVariants}
-                              initial="initial"
-                              animate="animate"
-                              exit="exit"
-                              layout
-                              className="inline-flex items-center gap-1.5 rounded-full border border-royal-cobalt/25 bg-ice-blue px-3 py-1.5 text-xs font-medium text-midnight-navy"
-                            >
-                              <span>{meta?.display_name ?? col.replaceAll('_', ' ')}</span>
-                              <button
-                                type="button"
-                                onClick={() => toggleSymptom(col)}
-                                aria-label={`Remove ${meta?.display_name ?? col}`}
-                                className="rounded-full p-0.5 text-slate-muted hover:bg-royal-cobalt/15 hover:text-midnight-navy cursor-pointer"
-                              >
-                                <X className="h-3 w-3" />
-                              </button>
-                            </motion.span>
-                          )
-                        })}
-                      </AnimatePresence>
-                    </div>
-                  )}
-
                   {validationMessage && (
-                    <StatusBanner tone="caution" title="Validation Notice" description={validationMessage} />
+                    <StatusBanner
+                      tone="caution"
+                      title="Validation Notice"
+                      description={validationMessage}
+                    />
                   )}
 
                   {submitError && (
-                    <StatusBanner tone="urgent" title="Analysis Error" description={submitError} />
+                    <StatusBanner
+                      tone="urgent"
+                      title="Analysis Error"
+                      description={submitError}
+                    />
                   )}
 
                   {isAnalyzing && (
                     <div
                       aria-live="polite"
-                      className="flex items-center gap-3 rounded-xl border border-royal-cobalt/20 bg-ice-blue/60 p-3.5 text-xs font-medium text-midnight-navy"
+                      className="flex items-center gap-3 rounded-xl border border-[#7B9CFF]/35 bg-[#7B9CFF]/12 p-3.5 text-xs font-medium text-[#F4F7FC]"
                     >
-                      <Loader2 className="h-4 w-4 animate-spin text-royal-cobalt shrink-0" />
+                      <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#36D6C0]" />
                       <span>{analysisStage}</span>
                     </div>
                   )}
@@ -651,13 +707,12 @@ export function SymptomCheckerPage() {
                 </Card>
 
                 <Card surface="sand" padding="md" className="space-y-2">
-                  <p className="font-display text-xs font-bold tracking-wide text-midnight-navy uppercase">
+                  <p className="font-display text-xs font-bold tracking-wider text-amber-300 uppercase">
                     Safety & Clinical Limitations
                   </p>
-                  <p className="text-xs leading-relaxed text-deep-ink/85">
+                  <p className="text-xs leading-relaxed text-[#E2E8F0]">
                     MediCare uses supervised machine learning models trained on public symptom
-                    records. Results cannot confirm any diagnosis. Seek qualified clinical care
-                    for persistent, worsening, or alarming symptoms.
+                    records. Results are educational rankings and cannot confirm any diagnosis.
                   </p>
                 </Card>
               </div>

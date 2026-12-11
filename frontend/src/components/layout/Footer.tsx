@@ -1,159 +1,155 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import { ExternalLink, PhoneCall, ShieldAlert } from 'lucide-react'
 import { BrandMark } from '@/components/ui/BrandMark'
-import { Container } from '@/components/ui/Container'
-import { cn } from '@/utils/cn'
 
-const CURRENT_YEAR = new Date().getFullYear()
-
-const TECH_STACK = [
-  'React 19 + TypeScript',
-  'Three.js WebGL',
-  'Tailwind CSS',
-  'Framer Motion',
+const STACK_TAGS = [
+  'React',
+  'TypeScript',
+  'Three.js',
   'FastAPI',
   'Scikit-learn',
-  'SQLAlchemy + SQLite',
+  'SQLAlchemy',
 ]
 
 export function Footer() {
-  const location = useLocation()
-  const isHome = location.pathname === '/'
-
   return (
-    <footer
-      className={cn(
-        'border-t text-pure-white',
-        isHome ? 'border-white/10 bg-[#05070B]' : 'border-midnight-navy bg-midnight-navy',
-      )}
-    >
-      <Container className="py-14 lg:py-16">
+    <footer className="relative z-10 border-t border-[rgba(148,163,184,0.14)] bg-[#090D14]/95 text-[#9BA9BD] backdrop-blur-xl">
+      <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-12">
         <div className="grid gap-10 lg:grid-cols-12">
+          {/* Identity */}
           <div className="space-y-4 lg:col-span-4">
-            <BrandMark variant="dark" size="md" />
-            <p className="max-w-sm text-sm leading-relaxed text-white/75">
-              MediCare is an educational healthcare awareness and machine learning
-              exploration platform designed to help users understand symptom
-              patterns and seek informed professional care.
+            <BrandMark size="md" withTagline />
+            <p className="max-w-sm text-sm leading-relaxed text-[#9BA9BD]">
+              MediCare is an AI-powered healthcare awareness platform combining machine learning
+              symptom analysis, curated disease knowledge, and responsible medical guidance.
             </p>
             <div className="flex flex-wrap gap-1.5 pt-1">
-              {TECH_STACK.map((item) => (
+              {STACK_TAGS.map((tag) => (
                 <span
-                  key={item}
-                  className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-white/75"
+                  key={tag}
+                  className="rounded-lg border border-[rgba(148,163,184,0.14)] bg-[#101722] px-2.5 py-1 text-[11px] font-medium text-[#9BA9BD]"
+                  style={{ fontFamily: 'var(--font-mono-tech)' }}
                 >
-                  {item}
+                  {tag}
                 </span>
               ))}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8">
-            <div>
-              <h3 className="font-display text-xs font-bold tracking-[0.14em] text-mint uppercase">
-                Platform
-              </h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-white/75">
-                <li>
-                  <Link to="/symptom-checker" className="hover:text-pure-white transition-colors">
-                    Symptom Checker
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/diseases" className="hover:text-pure-white transition-colors">
-                    Disease Library
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/analytics" className="hover:text-pure-white transition-colors">
-                    ML Performance Analytics
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/insights" className="hover:text-pure-white transition-colors">
-                    Health Insights
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/about" className="hover:text-pure-white transition-colors">
-                    About & Methodology
-                  </Link>
-                </li>
-              </ul>
+          {/* Platform Links */}
+          <div className="space-y-3 lg:col-span-2">
+            <p
+              className="text-[11px] font-semibold tracking-[0.2em] text-[#7B9CFF] uppercase"
+              style={{ fontFamily: 'var(--font-mono-tech)' }}
+            >
+              Platform
+            </p>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <Link to="/symptom-checker" className="transition-colors hover:text-[#F4F7FC]">
+                  Symptom Checker
+                </Link>
+              </li>
+              <li>
+                <Link to="/diseases" className="transition-colors hover:text-[#F4F7FC]">
+                  Disease Library
+                </Link>
+              </li>
+              <li>
+                <Link to="/analytics" className="transition-colors hover:text-[#F4F7FC]">
+                  ML Analytics
+                </Link>
+              </li>
+              <li>
+                <Link to="/insights" className="transition-colors hover:text-[#F4F7FC]">
+                  Health Insights
+                </Link>
+              </li>
+              <li>
+                <Link to="/about" className="transition-colors hover:text-[#F4F7FC]">
+                  About MediCare
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Account & Governance */}
+          <div className="space-y-3 lg:col-span-3">
+            <p
+              className="text-[11px] font-semibold tracking-[0.2em] text-[#36D6C0] uppercase"
+              style={{ fontFamily: 'var(--font-mono-tech)' }}
+            >
+              Governance & Account
+            </p>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <Link to="/privacy" className="transition-colors hover:text-[#F4F7FC]">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/terms" className="transition-colors hover:text-[#F4F7FC]">
+                  Terms of Use
+                </Link>
+              </li>
+              <li>
+                <Link to="/disclaimer" className="transition-colors hover:text-[#F4F7FC]">
+                  Medical Disclaimer
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="transition-colors hover:text-[#F4F7FC]">
+                  Feedback & Contact
+                </Link>
+              </li>
+              <li>
+                <Link to="/dashboard" className="transition-colors hover:text-[#F4F7FC]">
+                  Member Workspace
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Medical Safety Notice */}
+          <div className="space-y-3 lg:col-span-3">
+            <div className="rounded-2xl border border-red-400/25 bg-red-950/25 p-4 text-xs leading-relaxed text-red-100/90">
+              <div className="mb-1.5 flex items-center gap-2 font-semibold text-white">
+                <ShieldAlert className="h-4 w-4 shrink-0 text-red-400" aria-hidden="true" />
+                <span>Educational Prototype Only</span>
+              </div>
+              <p>
+                MediCare does not diagnose medical conditions or replace qualified physicians.
+              </p>
+              <div className="mt-2.5 flex items-center gap-1.5 border-t border-red-400/20 pt-2.5 text-white">
+                <PhoneCall className="h-3.5 w-3.5 text-red-400" aria-hidden="true" />
+                <span>Emergency (India): 112 / 108</span>
+              </div>
             </div>
 
-            <div>
-              <h3 className="font-display text-xs font-bold tracking-[0.14em] text-mint uppercase">
-                Account & Support
-              </h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-white/75">
-                <li>
-                  <Link to="/login" className="hover:text-pure-white transition-colors">
-                    Sign In
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/register" className="hover:text-pure-white transition-colors">
-                    Create Optional Account
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/dashboard" className="hover:text-pure-white transition-colors">
-                    Analysis History
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/settings" className="hover:text-pure-white transition-colors">
-                    Privacy & Settings
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/contact" className="hover:text-pure-white transition-colors">
-                    Feedback & Contact
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="col-span-2 sm:col-span-1">
-              <h3 className="font-display text-xs font-bold tracking-[0.14em] text-mint uppercase">
-                Safety & Governance
-              </h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-white/75">
-                <li>
-                  <Link to="/privacy" className="hover:text-pure-white transition-colors">
-                    Privacy Notice
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/terms" className="hover:text-pure-white transition-colors">
-                    Terms of Educational Use
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/disclaimer" className="hover:text-pure-white transition-colors">
-                    Medical Disclaimer
-                  </Link>
-                </li>
-              </ul>
-            </div>
+            <a
+              href="https://github.com/Om290908/MediCare"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9BA9BD] transition-colors hover:text-[#7B9CFF]"
+            >
+              <span>Inspect GitHub Source Repository</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
           </div>
         </div>
 
-        <div className="mt-12 rounded-2xl border border-white/10 bg-dark-surface p-5 text-xs leading-relaxed text-white/75">
-          <strong className="text-pure-white">Medical Disclaimer:</strong> MediCare is an
-          educational prototype powered by supervised machine learning on publicly available
-          clinical datasets. It is not a certified medical device, does not provide medical
-          diagnoses, and must never replace evaluation by a qualified physician. If you
-          experience severe chest pain, breathing difficulty, sudden neurological weakness,
-          or loss of consciousness, call emergency services immediately (India:{' '}
-          <strong className="text-mint">112</strong> / <strong className="text-mint">108</strong>).
+        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[rgba(148,163,184,0.12)] pt-6 text-xs text-[#64748B] sm:flex-row sm:items-center">
+          <p>
+            MediCare AI Healthcare Intelligence • Understand Your Symptoms. Make Informed Health Decisions.
+          </p>
+          <p
+            className="text-[11px] tracking-wider uppercase"
+            style={{ fontFamily: 'var(--font-mono-tech)' }}
+          >
+            NON-DIAGNOSTIC RESEARCH PLATFORM
+          </p>
         </div>
-
-        <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/60 sm:flex-row sm:items-center">
-          <p>© {CURRENT_YEAR} MediCare Educational Healthcare Intelligence Prototype.</p>
-          <p>Understand Your Symptoms. Make Informed Health Decisions.</p>
-        </div>
-      </Container>
+      </div>
     </footer>
   )
 }

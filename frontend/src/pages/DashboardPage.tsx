@@ -47,11 +47,11 @@ export function DashboardPage() {
       <PageTransition>
         <div className="py-16 sm:py-24">
           <Container narrow>
-            <Card surface="elevated" padding="lg" className="space-y-4 text-center">
-              <h1 className="font-display text-2xl font-extrabold text-midnight-navy">
+            <Card surface="glass" padding="lg" className="space-y-4 text-center">
+              <h1 className="font-display text-2xl font-bold text-[#F4F7FC]">
                 Sign In to Access Your Dashboard
               </h1>
-              <p className="mx-auto max-w-md text-sm text-slate-muted">
+              <p className="mx-auto max-w-md text-sm text-[#9BA9BD]">
                 Accounts are optional in MediCare. Sign in to view saved symptom history,
                 or continue straight to the Symptom Checker without an account.
               </p>
@@ -74,13 +74,13 @@ export function DashboardPage() {
     <PageTransition>
       <div className="py-10 sm:py-14">
         <Container className="space-y-8">
-          <div className="flex flex-col justify-between gap-4 border-b border-border-subtle pb-6 sm:flex-row sm:items-end">
+          <div className="clinical-glass flex flex-col justify-between gap-4 rounded-3xl p-6 sm:flex-row sm:items-end sm:p-8">
             <div className="space-y-2">
               <Badge variant="teal">Member Workspace</Badge>
-              <h1 className="font-display text-3xl font-extrabold text-midnight-navy">
+              <h1 className="font-display text-3xl font-bold text-[#F4F7FC]">
                 Welcome back, {user?.full_name ?? 'Member'}
               </h1>
-              <p className="text-sm text-slate-muted">
+              <p className="text-sm text-[#9BA9BD]">
                 Review past educational ML symptom analyses or manage your privacy controls.
               </p>
             </div>
@@ -111,12 +111,12 @@ export function DashboardPage() {
               <Skeleton className="h-28 w-full" />
             </div>
           ) : history.length === 0 ? (
-            <Card surface="subtle" padding="lg" className="space-y-3 text-center">
-              <Activity className="mx-auto h-8 w-8 text-royal-cobalt" aria-hidden="true" />
-              <h2 className="font-display text-lg font-bold text-midnight-navy">
+            <Card surface="glass" padding="lg" className="space-y-3 text-center">
+              <Activity className="mx-auto h-8 w-8 text-[#7B9CFF]" aria-hidden="true" />
+              <h2 className="font-display text-lg font-bold text-[#F4F7FC]">
                 No Saved Analyses Yet
               </h2>
-              <p className="text-sm text-slate-muted">
+              <p className="text-sm text-[#9BA9BD]">
                 Run a symptom check while signed in to save educational session records here.
               </p>
               <div className="pt-1">
@@ -129,14 +129,14 @@ export function DashboardPage() {
             </Card>
           ) : (
             <div className="space-y-4">
-              <h2 className="font-display text-xl font-bold text-midnight-navy">
+              <h2 className="font-display text-xl font-bold text-[#F4F7FC]">
                 Previous Symptom Analyses ({history.length})
               </h2>
               {history.map((item) => (
-                <Card key={item.session_uuid} surface="elevated" padding="md" className="space-y-3">
+                <Card key={item.session_uuid} surface="glass" padding="md" className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs text-slate-muted">
-                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    <div className="flex items-center gap-2 text-xs text-[#9BA9BD]">
+                      <Clock className="h-3.5 w-3.5 text-[#36D6C0]" aria-hidden="true" />
                       <span>{new Date(item.analyzed_at).toLocaleString()}</span>
                       {item.model_algorithm && (
                         <span>• {item.model_algorithm}</span>
@@ -160,7 +160,7 @@ export function DashboardPage() {
                     {item.selected_symptoms.map((sym) => (
                       <span
                         key={sym}
-                        className="rounded-lg bg-soft-blue-grey px-2.5 py-1 text-xs font-medium text-deep-ink"
+                        className="rounded-lg border border-[rgba(148,163,184,0.16)] bg-[#090D14] px-2.5 py-1 text-xs font-medium text-[#E2E8F0]"
                       >
                         {sym.replaceAll('_', ' ')}
                       </span>

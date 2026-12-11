@@ -1,9 +1,7 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { PageLayout } from '@/components/layout/PageLayout'
-import { Container } from '@/components/ui/Container'
-import { Skeleton } from '@/components/ui/Skeleton'
 import { AnalysisProvider } from '@/context/AnalysisContext'
 import { AuthProvider } from '@/context/AuthContext'
 import { useAuth } from '@/hooks/useAuth'
@@ -12,22 +10,30 @@ const HomePage = lazy(() =>
   import('@/pages/HomePage').then((m) => ({ default: m.HomePage })),
 )
 const SymptomCheckerPage = lazy(() =>
-  import('@/pages/SymptomCheckerPage').then((m) => ({ default: m.SymptomCheckerPage })),
+  import('@/pages/SymptomCheckerPage').then((m) => ({
+    default: m.SymptomCheckerPage,
+  })),
 )
 const ResultsPage = lazy(() =>
   import('@/pages/ResultsPage').then((m) => ({ default: m.ResultsPage })),
 )
 const DiseaseLibraryPage = lazy(() =>
-  import('@/pages/DiseaseLibraryPage').then((m) => ({ default: m.DiseaseLibraryPage })),
+  import('@/pages/DiseaseLibraryPage').then((m) => ({
+    default: m.DiseaseLibraryPage,
+  })),
 )
 const DiseaseDetailPage = lazy(() =>
-  import('@/pages/DiseaseDetailPage').then((m) => ({ default: m.DiseaseDetailPage })),
+  import('@/pages/DiseaseDetailPage').then((m) => ({
+    default: m.DiseaseDetailPage,
+  })),
 )
 const AnalyticsPage = lazy(() =>
   import('@/pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })),
 )
 const HealthInsightsPage = lazy(() =>
-  import('@/pages/HealthInsightsPage').then((m) => ({ default: m.HealthInsightsPage })),
+  import('@/pages/HealthInsightsPage').then((m) => ({
+    default: m.HealthInsightsPage,
+  })),
 )
 const AboutPage = lazy(() =>
   import('@/pages/AboutPage').then((m) => ({ default: m.AboutPage })),
@@ -54,17 +60,34 @@ const LegalPage = lazy(() =>
   import('@/pages/LegalPage').then((m) => ({ default: m.LegalPage })),
 )
 const DesignSystemPage = lazy(() =>
-  import('@/pages/DesignSystemPage').then((m) => ({ default: m.DesignSystemPage })),
+  import('@/pages/DesignSystemPage').then((m) => ({
+    default: m.DesignSystemPage,
+  })),
 )
+
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+    }
+  }, [pathname, hash])
+  return null
+}
 
 function RouteFallback() {
   return (
-    <div className="py-14">
-      <Container className="space-y-4">
-        <Skeleton className="h-10 w-1/3" />
-        <Skeleton className="h-48 w-full" />
-        <Skeleton className="h-32 w-2/3" />
-      </Container>
+    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4">
+      <div className="relative flex h-12 w-12 items-center justify-center">
+        <div className="absolute inset-0 animate-spin rounded-full border-2 border-[#7B9CFF]/25 border-t-[#36D6C0]" />
+        <div className="h-3 w-3 rounded-full bg-[#7B9CFF]/80 shadow-[0_0_14px_#7B9CFF]" />
+      </div>
+      <p
+        className="text-[11px] tracking-[0.2em] text-[#9BA9BD] uppercase"
+        style={{ fontFamily: 'var(--font-mono-tech)' }}
+      >
+        Loading Workspace
+      </p>
     </div>
   )
 }
@@ -102,10 +125,11 @@ function AppRoutes() {
   )
 }
 
-export default function App() {
+export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
+        <ScrollToTop />
         <AuthProvider>
           <AnalysisProvider>
             <AppRoutes />
@@ -115,3 +139,5 @@ export default function App() {
     </MotionConfig>
   )
 }
+
+export default App

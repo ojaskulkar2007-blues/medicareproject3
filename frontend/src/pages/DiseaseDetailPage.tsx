@@ -57,7 +57,7 @@ export function DiseaseDetailPage() {
         <Container narrow className="space-y-8">
           <Link
             to="/diseases"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-muted hover:text-midnight-navy"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#9BA9BD] transition-colors hover:text-[#F4F7FC]"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Disease Library
@@ -77,25 +77,25 @@ export function DiseaseDetailPage() {
             />
           ) : (
             <div className="space-y-6">
-              <div className="space-y-3 border-b border-border-subtle pb-6">
+              <div className="clinical-glass space-y-3 rounded-3xl p-6 sm:p-8">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <Badge variant="cobalt">{disease.category}</Badge>
-                  <span className="inline-flex items-center gap-1 text-xs text-slate-muted">
+                  <span className="inline-flex items-center gap-1 text-xs text-[#9BA9BD]">
                     <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                     Content reviewed: {disease.last_reviewed_at}
                   </span>
                 </div>
-                <h1 className="font-display text-3xl font-extrabold text-midnight-navy sm:text-4xl">
+                <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl">
                   {disease.name}
                 </h1>
               </div>
 
               {/* 1. Overview */}
-              <Card surface="elevated" padding="lg" className="space-y-2.5">
-                <h2 className="font-display text-lg font-bold text-midnight-navy">
+              <Card surface="glass" padding="lg" className="space-y-2.5">
+                <h2 className="font-display text-lg font-bold text-[#F4F7FC]">
                   1. Overview
                 </h2>
-                <p className="text-sm leading-relaxed text-deep-ink/90 sm:text-base">
+                <p className="text-sm leading-relaxed text-[#E2E8F0] sm:text-base">
                   {disease.overview}
                 </p>
               </Card>
@@ -103,10 +103,10 @@ export function DiseaseDetailPage() {
               {/* 2. Common Symptoms & 3. General Causes */}
               <div className="grid gap-6 md:grid-cols-2">
                 <Card surface="elevated" padding="lg" className="space-y-3">
-                  <h2 className="font-display text-lg font-bold text-midnight-navy">
+                  <h2 className="font-display text-lg font-bold text-[#7B9CFF]">
                     2. Common Symptoms
                   </h2>
-                  <ul className="list-disc space-y-1.5 pl-4 text-sm text-deep-ink/90">
+                  <ul className="list-disc space-y-1.5 pl-4 text-sm text-[#E2E8F0]">
                     {disease.common_symptoms.map((sym) => (
                       <li key={sym}>{sym}</li>
                     ))}
@@ -114,10 +114,10 @@ export function DiseaseDetailPage() {
                 </Card>
 
                 <Card surface="elevated" padding="lg" className="space-y-3">
-                  <h2 className="font-display text-lg font-bold text-midnight-navy">
+                  <h2 className="font-display text-lg font-bold text-[#36D6C0]">
                     3. General Causes
                   </h2>
-                  <ul className="list-disc space-y-1.5 pl-4 text-sm text-deep-ink/90">
+                  <ul className="list-disc space-y-1.5 pl-4 text-sm text-[#E2E8F0]">
                     {disease.causes.map((cause) => (
                       <li key={cause}>{cause}</li>
                     ))}
@@ -127,17 +127,17 @@ export function DiseaseDetailPage() {
 
               {/* 4. Risk Factors */}
               <Card surface="subtle" padding="lg" className="space-y-3">
-                <h2 className="font-display text-lg font-bold text-midnight-navy">
+                <h2 className="font-display text-lg font-bold text-[#F4F7FC]">
                   4. Risk Factors
                 </h2>
-                <ul className="grid gap-2 sm:grid-cols-2">
+                <ul className="grid gap-2.5 sm:grid-cols-2">
                   {disease.risk_factors.map((rf) => (
                     <li
                       key={rf}
-                      className="flex items-start gap-2 rounded-xl bg-pure-white p-3 text-sm text-deep-ink"
+                      className="flex items-start gap-2.5 rounded-xl border border-[rgba(148,163,184,0.14)] bg-[#101722] p-3 text-sm text-[#E2E8F0]"
                     >
                       <AlertTriangle
-                        className="mt-0.5 h-4 w-4 shrink-0 text-caution"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-amber-300"
                         aria-hidden="true"
                       />
                       <span>{rf}</span>
@@ -148,20 +148,20 @@ export function DiseaseDetailPage() {
 
               {/* 5. When to Seek Medical Care */}
               <Card surface="sand" padding="lg" className="space-y-2.5">
-                <div className="flex items-center gap-2 text-urgent">
+                <div className="flex items-center gap-2 text-red-400">
                   <ShieldAlert className="h-5 w-5" aria-hidden="true" />
-                  <h2 className="font-display text-lg font-bold text-midnight-navy">
+                  <h2 className="font-display text-lg font-bold text-[#F4F7FC]">
                     5. When to Seek Medical Care
                   </h2>
                 </div>
-                <p className="text-sm leading-relaxed text-deep-ink/90">
+                <p className="text-sm leading-relaxed text-[#E2E8F0]">
                   {disease.when_to_seek_care}
                 </p>
               </Card>
 
               {/* 6. Trusted Medical References */}
-              <Card surface="elevated" padding="lg" className="space-y-3">
-                <h2 className="font-display text-lg font-bold text-midnight-navy">
+              <Card surface="glass" padding="lg" className="space-y-3">
+                <h2 className="font-display text-lg font-bold text-[#F4F7FC]">
                   6. Trusted Medical References
                 </h2>
                 <div className="space-y-2.5">
@@ -171,15 +171,15 @@ export function DiseaseDetailPage() {
                       href={ref.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle p-3.5 transition-colors hover:bg-soft-blue-grey"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-[rgba(148,163,184,0.16)] bg-[#090D14]/80 p-3.5 transition-colors hover:border-[#7B9CFF]/45 hover:bg-[#101722]"
                     >
                       <div>
-                        <p className="text-sm font-semibold text-midnight-navy">
+                        <p className="text-sm font-semibold text-[#F4F7FC]">
                           {ref.title}
                         </p>
-                        <p className="text-xs text-slate-muted">{ref.organization}</p>
+                        <p className="text-xs text-[#9BA9BD]">{ref.organization}</p>
                       </div>
-                      <ExternalLink className="h-4 w-4 shrink-0 text-royal-cobalt" />
+                      <ExternalLink className="h-4 w-4 shrink-0 text-[#36D6C0]" />
                     </a>
                   ))}
                 </div>

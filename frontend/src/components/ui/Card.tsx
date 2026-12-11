@@ -1,35 +1,42 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '@/utils/cn'
 
-export type CardSurface =
+type CardSurface =
   | 'elevated'
+  | 'glass'
   | 'subtle'
-  | 'dark'
-  | 'sand'
   | 'mint'
   | 'ice'
-  | 'outline'
+  | 'sand'
+  | 'dark'
 
-export interface CardProps extends HTMLAttributes<HTMLDivElement> {
+interface CardProps extends HTMLAttributes<HTMLDivElement> {
   surface?: CardSurface
   padding?: 'none' | 'sm' | 'md' | 'lg'
   interactive?: boolean
   children: ReactNode
 }
 
-const SURFACE_CLASSES: Record<CardSurface, string> = {
-  elevated: 'bg-pure-white border border-border-subtle shadow-card text-deep-ink',
-  subtle: 'bg-soft-blue-grey border border-border-subtle/70 text-deep-ink',
-  dark: 'bg-dark-surface border border-white/10 text-pure-white shadow-elevated',
-  sand: 'bg-warm-sand border border-amber-900/10 text-deep-ink',
-  mint: 'bg-mint border border-medical-teal/25 text-deep-ink',
-  ice: 'bg-ice-blue border border-royal-cobalt/20 text-deep-ink',
-  outline: 'bg-transparent border border-border-strong text-deep-ink',
+const SURFACE_MAP: Record<CardSurface, string> = {
+  elevated:
+    'bg-[#101722]/90 backdrop-blur-xl border border-[rgba(148,163,184,0.14)] shadow-[0_12px_36px_rgba(0,0,0,0.5)] text-[#F4F7FC]',
+  glass:
+    'bg-[rgba(20,30,44,0.65)] backdrop-blur-xl border border-[rgba(148,163,184,0.16)] shadow-[0_16px_44px_rgba(0,0,0,0.58)] text-[#F4F7FC]',
+  subtle:
+    'bg-[#090D14]/90 border border-[rgba(148,163,184,0.12)] text-[#F4F7FC]',
+  mint:
+    'bg-[#36D6C0]/[0.08] backdrop-blur-md border border-[#36D6C0]/30 text-[#F4F7FC]',
+  ice:
+    'bg-[#7B9CFF]/[0.09] backdrop-blur-md border border-[#7B9CFF]/30 text-[#F4F7FC]',
+  sand:
+    'bg-amber-500/[0.08] backdrop-blur-md border border-amber-400/25 text-[#F4F7FC]',
+  dark:
+    'bg-[#05070B]/95 border border-[rgba(148,163,184,0.14)] text-[#F4F7FC]',
 }
 
-const PADDING_CLASSES = {
+const PADDING_MAP = {
   none: '',
-  sm: 'p-4 sm:p-5',
+  sm: 'p-4',
   md: 'p-5 sm:p-6',
   lg: 'p-6 sm:p-8',
 }
@@ -40,19 +47,19 @@ export function Card({
   interactive = false,
   className,
   children,
-  ...rest
+  ...props
 }: CardProps) {
   return (
     <div
       className={cn(
-        'rounded-2xl transition-all duration-200',
-        SURFACE_CLASSES[surface],
-        PADDING_CLASSES[padding],
+        'relative rounded-2xl transition-all duration-300',
+        SURFACE_MAP[surface],
+        PADDING_MAP[padding],
         interactive &&
-          'hover:-translate-y-0.5 hover:shadow-elevated hover:border-royal-cobalt/35',
+          'hover:-translate-y-0.5 hover:border-[#7B9CFF]/45 hover:shadow-[0_20px_52px_rgba(0,0,0,0.68),0_0_28px_rgba(69,107,255,0.14)]',
         className,
       )}
-      {...rest}
+      {...props}
     >
       {children}
     </div>

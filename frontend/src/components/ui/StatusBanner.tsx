@@ -2,87 +2,77 @@ import type { ReactNode } from 'react'
 import { AlertTriangle, CheckCircle2, Info, ShieldAlert } from 'lucide-react'
 import { cn } from '@/utils/cn'
 
-export type BannerTone = 'info' | 'positive' | 'caution' | 'urgent'
+type BannerTone = 'info' | 'positive' | 'caution' | 'urgent'
 
 interface StatusBannerProps {
-  tone: BannerTone
+  tone?: BannerTone
   title: string
-  description?: ReactNode
+  description: ReactNode
   action?: ReactNode
   className?: string
   live?: boolean
 }
 
-const TONE_CONFIG: Record<
+const TONE_MAP: Record<
   BannerTone,
-  { wrapper: string; iconWrap: string; Icon: typeof Info }
+  { container: string; iconColor: string; Icon: typeof Info }
 > = {
   info: {
-    wrapper: 'bg-ice-blue/80 border-royal-cobalt/25 text-midnight-navy',
-    iconWrap: 'bg-royal-cobalt text-pure-white',
+    container: 'border-[#7B9CFF]/35 bg-[#7B9CFF]/[0.1] text-[#F4F7FC]',
+    iconColor: 'text-[#7B9CFF]',
     Icon: Info,
   },
   positive: {
-    wrapper: 'bg-positive-bg border-emerald-200 text-emerald-950',
-    iconWrap: 'bg-positive text-pure-white',
+    container: 'border-[#36D6C0]/35 bg-[#36D6C0]/[0.1] text-[#F4F7FC]',
+    iconColor: 'text-[#36D6C0]',
     Icon: CheckCircle2,
   },
   caution: {
-    wrapper: 'bg-caution-bg border-amber-300 text-amber-950',
-    iconWrap: 'bg-caution text-pure-white',
+    container: 'border-amber-400/35 bg-amber-500/[0.1] text-[#F4F7FC]',
+    iconColor: 'text-amber-300',
     Icon: AlertTriangle,
   },
   urgent: {
-    wrapper: 'bg-urgent-bg border-red-300 text-red-950 shadow-elevated',
-    iconWrap: 'bg-urgent text-pure-white',
+    container:
+      'border-red-400/45 bg-red-950/55 text-red-50 shadow-[0_0_28px_rgba(239,68,68,0.16)]',
+    iconColor: 'text-red-400',
     Icon: ShieldAlert,
   },
 }
 
-/**
- * Displays clinical notices and emergency alerts immediately without animation delays.
- * Always pairs semantic color with icon and explicit text for WCAG 2.2 AA accessibility.
- */
 export function StatusBanner({
-  tone,
+  tone = 'info',
   title,
   description,
   action,
   className,
   live = false,
 }: StatusBannerProps) {
-  const { wrapper, iconWrap, Icon } = TONE_CONFIG[tone]
+  const { container, iconColor, Icon } = TONE_MAP[tone]
 
+  // Note: urgent safety notices never animate opacity/delay so warnings appear instantaneously
   return (
     <div
       role={tone === 'urgent' ? 'alert' : 'status'}
-      aria-live={live ? (tone === 'urgent' ? 'assertive' : 'polite') : undefined}
+      aria-live={live ? 'assertive' : 'polite'}
       className={cn(
-        'flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-start sm:justify-between sm:p-5',
-        wrapper,
+        'flex flex-col gap-3 rounded-2xl border p-4 backdrop-blur-md sm:flex-row sm:items-start sm:justify-between sm:p-5',
+        container,
         className,
       )}
     >
       <div className="flex items-start gap-3.5">
-        <span
-          className={cn(
-            'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
-            iconWrap,
-          )}
-          aria-hidden="true"
-        >
-          <Icon className="h-5 w-5" />
-        </span>
-        <div>
-          <h3 className="font-display text-sm font-bold sm:text-base">{title}</h3>
-          {description && (
-            <div className="mt-1 text-sm leading-relaxed opacity-90">
-              {description}
-            </div>
-          )}
+        <Icon className={cn('mt-0.5 h-5 w-5 shrink-0', iconColor)} aria-hidden="true" />
+        <div className="space-y-1">
+          <p className="font-display text-sm font-bold text-[#F4F7FC] sm:text-base">
+            {title}
+          </p>
+          <div className="text-xs leading-relaxed text-[#E2E8F0] sm:text-sm">
+            {description}
+          </div>
         </div>
       </div>
-      {action && <div className="shrink-0 sm:ml-4">{action}</div>}
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   )
 }

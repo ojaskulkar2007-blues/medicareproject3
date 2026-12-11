@@ -60,14 +60,14 @@ export function ContactPage() {
     <PageTransition>
       <div className="py-10 sm:py-14">
         <Container narrow className="space-y-8">
-          <div className="space-y-3 border-b border-border-subtle pb-6">
+          <div className="clinical-glass space-y-3 rounded-3xl p-6 sm:p-8">
             <Badge variant="cobalt" icon={<MessageSquare className="h-3.5 w-3.5" />}>
               Feedback & Reporting
             </Badge>
-            <h1 className="font-display text-3xl font-extrabold text-midnight-navy sm:text-4xl">
+            <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl">
               Contact & Platform Feedback
             </h1>
-            <p className="text-sm leading-relaxed text-slate-muted sm:text-base">
+            <p className="text-sm leading-relaxed text-[#9BA9BD] sm:text-base">
               Share usability suggestions, report inaccurate educational wording, or raise a
               safety observation. Please avoid sharing sensitive personal medical records.
             </p>
@@ -90,7 +90,7 @@ export function ContactPage() {
             <StatusBanner tone="urgent" title="Submission Failed" description={submitError} />
           )}
 
-          <Card surface="elevated" padding="lg">
+          <Card surface="glass" padding="lg">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
               <div className="grid gap-4 sm:grid-cols-2">
                 <SelectField

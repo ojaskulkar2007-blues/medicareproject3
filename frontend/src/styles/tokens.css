@@ -1,65 +1,53 @@
-:root {
-  /* Primary Clinical Intelligence Palette */
-  --mc-midnight-navy: #101D35;
-  --mc-deep-ink: #17243B;
-  --mc-royal-cobalt: #355CEB;
-  --mc-royal-cobalt-hover: #294BD1;
-  --mc-medical-teal: #21A89A;
-  --mc-medical-teal-dark: #18857A;
+@theme {
+  /* MediCare Next-Generation Futuristic Medical AI Palette */
+  --color-obsidian: #05070B;
+  --color-obsidian-secondary: #090D14;
+  --color-elevated: #101722;
+  --color-accent-primary: #7B9CFF;
+  --color-accent-secondary: #36D6C0;
+  --color-blue-glow: #456BFF;
+  --color-text-primary: #F4F7FC;
+  --color-text-secondary: #9BA9BD;
+  --color-text-muted: #64748B;
 
-  /* Background Surfaces */
-  --mc-porcelain: #F8F9F7;
-  --mc-pure-white: #FFFFFF;
-  --mc-soft-blue-grey: #EFF3F8;
-  --mc-dark-surface: #111A2C;
+  /* Mapped compatibility tokens harmonized with obsidian system */
+  --color-midnight-navy: #F4F7FC;
+  --color-deep-ink: #E2E8F0;
+  --color-royal-cobalt: #7B9CFF;
+  --color-royal-cobalt-hover: #96B1FF;
+  --color-medical-teal: #36D6C0;
+  --color-medical-teal-hover: #53E4D0;
 
-  /* Editorial & Clinical Accents */
-  --mc-mint: #DFF5EE;
-  --mc-ice-blue: #E5EEFF;
-  --mc-warm-sand: #F3EFE7;
+  --color-porcelain: #05070B;
+  --color-pure-white: #101722;
+  --color-soft-blue-grey: #090D14;
+  --color-dark-surface: #0B1220;
 
-  /* Semantic Status Tokens (always paired with icon + text) */
-  --mc-positive: #15803D;
-  --mc-positive-bg: #ECFDF5;
-  --mc-positive-border: #A7F3D0;
-  --mc-caution: #B45309;
-  --mc-caution-bg: #FFFBEB;
-  --mc-caution-border: #FDE68A;
-  --mc-urgent: #B91C1C;
-  --mc-urgent-bg: #FEF2F2;
-  --mc-urgent-border: #FECACA;
+  --color-mint: rgba(54, 214, 192, 0.14);
+  --color-ice-blue: rgba(123, 156, 255, 0.14);
+  --color-warm-sand: rgba(245, 158, 11, 0.1);
 
-  /* Neutrals & Borders */
-  --mc-slate-muted: #526077;
-  --mc-slate-subtle: #707D93;
-  --mc-border-subtle: #DCE3ED;
-  --mc-border-strong: #C5D0E0;
+  --color-slate-muted: #9BA9BD;
+  --color-slate-subtle: #64748B;
+  --color-border-subtle: rgba(148, 163, 184, 0.14);
+  --color-border-strong: rgba(148, 163, 184, 0.28);
 
-  /* Elevation */
-  --mc-shadow-xs: 0 1px 2px 0 rgba(16, 29, 53, 0.04);
-  --mc-shadow-sm: 0 2px 8px -2px rgba(16, 29, 53, 0.06), 0 1px 3px 0 rgba(16, 29, 53, 0.04);
-  --mc-shadow-md: 0 12px 32px -8px rgba(16, 29, 53, 0.08), 0 4px 12px -4px rgba(16, 29, 53, 0.04);
-  --mc-shadow-lg: 0 24px 56px -14px rgba(16, 29, 53, 0.14), 0 8px 20px -6px rgba(16, 29, 53, 0.06);
+  /* Accessible Status Colors tuned for dark surfaces */
+  --color-positive: #36D6C0;
+  --color-positive-bg: rgba(54, 214, 192, 0.12);
+  --color-caution: #FBBF24;
+  --color-caution-bg: rgba(245, 158, 11, 0.12);
+  --color-urgent: #F87171;
+  --color-urgent-bg: rgba(239, 68, 68, 0.14);
 
-  /* Radii */
-  --mc-radius-sm: 0.5rem;
-  --mc-radius-md: 0.875rem;
-  --mc-radius-lg: 1.25rem;
-  --mc-radius-xl: 1.75rem;
+  /* Typography */
+  --font-display: "Space Grotesk", "Manrope", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-serif-editorial: "Cormorant Garamond", Georgia, serif;
+  --font-mono-tech: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Motion Timing */
-  --mc-ease-clinical: cubic-bezier(0.22, 1, 0.36, 1);
-  --mc-duration-fast: 180ms;
-  --mc-duration-base: 320ms;
-  --mc-duration-slow: 520ms;
-
-  /* Cinematic 3D Obsidian Theme Tokens */
-  --mc-obsidian: #05070B;
-  --mc-obsidian-elevated: #0B1220;
-  --mc-obsidian-cobalt: #6D8CFF;
-  --mc-obsidian-teal: #35C6B0;
-  --mc-obsidian-slate: #202B40;
-  --mc-obsidian-navy: #18243A;
-  --mc-obsidian-ice: #B8C9E8;
-  --mc-obsidian-muted: #A1A1AA;
+  /* Shadows & Elevation */
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(148, 163, 184, 0.08);
+  --shadow-elevated: 0 18px 44px rgba(0, 0, 0, 0.6), 0 0 36px rgba(69, 107, 255, 0.09);
+  --shadow-floating: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 48px rgba(54, 214, 192, 0.1);
 }

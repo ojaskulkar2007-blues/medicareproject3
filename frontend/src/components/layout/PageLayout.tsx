@@ -1,35 +1,26 @@
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
-import { cn } from '@/utils/cn'
+import { Navbar } from '@/components/layout/Navbar'
+import { AmbientMedicalBackdrop } from '@/components/vfx/AmbientMedicalBackdrop'
 import type { AuthUser } from '@/types'
+import { cn } from '@/utils/cn'
 
 interface PageLayoutProps {
-  children: ReactNode
   user: AuthUser | null
-  onLogout?: () => void
+  onLogout: () => void
+  children: ReactNode
 }
 
-export function PageLayout({ children, user, onLogout }: PageLayoutProps) {
-  const location = useLocation()
-  const isHome = location.pathname === '/'
+export function PageLayout({ user, onLogout, children }: PageLayoutProps) {
+  const { pathname } = useLocation()
+  const isHome = pathname === '/'
 
   return (
-    <div
-      className={cn(
-        'flex min-h-screen flex-col',
-        isHome ? 'bg-[#05070B] text-white' : 'bg-porcelain text-deep-ink',
-      )}
-    >
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-royal-cobalt focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-pure-white"
-      >
-        Skip to main content
-      </a>
+    <div className="relative flex min-h-screen flex-col bg-[#05070B] text-[#F4F7FC]">
+      {!isHome && <AmbientMedicalBackdrop />}
       <Navbar user={user} onLogout={onLogout} />
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className={cn('relative z-10 flex-1', !isHome && 'pt-16 sm:pt-[72px]')}>
         {children}
       </main>
       <Footer />

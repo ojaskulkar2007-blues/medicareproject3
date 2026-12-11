@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
-import { ArrowRight, UserPlus } from 'lucide-react'
+import { ArrowRight, ShieldCheck, UserPlus } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -13,6 +13,12 @@ import { PageTransition } from '@/components/ui/MotionPrimitives'
 import { StatusBanner } from '@/components/ui/StatusBanner'
 import { useAuth } from '@/hooks/useAuth'
 import { ApiError } from '@/services/api'
+
+const DnaHelixNeuralScene = lazy(() =>
+  import('@/components/3d/DnaHelixNeuralScene').then((m) => ({
+    default: m.DnaHelixNeuralScene,
+  })),
+)
 
 const registerSchema = z.object({
   full_name: z.string().min(2, 'Enter your name (at least 2 characters)').max(80),
@@ -27,6 +33,24 @@ const registerSchema = z.object({
 
 type RegisterFormValues = z.infer<typeof registerSchema>
 
+function getPasswordStrength(value: string): {
+  score: number
+  label: string
+  color: string
+} {
+  if (!value) return { score: 0, label: 'Enter password', color: '#64748B' }
+  let pts = 0
+  if (value.length >= 8) pts += 1
+  if (/[A-Za-z]/.test(value)) pts += 1
+  if (/[0-9]/.test(value)) pts += 1
+  if (/[^A-Za-z0-9]/.test(value) || value.length >= 12) pts += 1
+
+  if (pts <= 1) return { score: 25, label: 'Weak', color: '#F87171' }
+  if (pts === 2) return { score: 50, label: 'Fair', color: '#FBBF24' }
+  if (pts === 3) return { score: 75, label: 'Good', color: '#7B9CFF' }
+  return { score: 100, label: 'Strong', color: '#36D6C0' }
+}
+
 export function RegisterPage() {
   const navigate = useNavigate()
   const { register: registerUser } = useAuth()
@@ -34,14 +58,19 @@ export function RegisterPage() {
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
       preferred_emergency_region: 'IN',
+      password: '',
     },
   })
+
+  const watchedPassword = useWatch({ control, name: 'password', defaultValue: '' })
+  const strength = getPasswordStrength(watchedPassword ?? '')
 
   const onSubmit = async (values: RegisterFormValues) => {
     setError(null)
@@ -59,19 +88,51 @@ export function RegisterPage() {
 
   return (
     <PageTransition>
-      <div className="py-12 sm:py-20">
-        <Container narrow>
-          <div className="mx-auto max-w-md space-y-6">
-            <div className="space-y-2 text-center">
+      <div className="py-10 sm:py-16">
+        <Container className="grid items-center gap-8 lg:grid-cols-12">
+          {/* Left 3D Visual Panel */}
+          <div className="clinical-glass relative hidden min-h-[580px] flex-col justify-between overflow-hidden rounded-3xl p-8 lg:col-span-6 lg:flex">
+            <div className="relative z-10 space-y-2">
+              <p
+                className="text-[11px] tracking-[0.2em] text-[#7B9CFF] uppercase"
+                style={{ fontFamily: 'var(--font-mono-tech)' }}
+              >
+                PRIVACY-FIRST ARCHITECTURE
+              </p>
+              <h2
+                className="text-3xl font-semibold text-[#F4F7FC]"
+                style={{ fontFamily: 'var(--font-serif-editorial)' }}
+              >
+                Data-Minimized Health History Vault.
+              </h2>
+            </div>
+
+            <div className="relative z-0 my-2 h-72 w-full">
+              <Suspense fallback={<div className="h-full w-full animate-pulse rounded-2xl bg-[#090D14]" />}>
+                <DnaHelixNeuralScene />
+              </Suspense>
+            </div>
+
+            <div className="relative z-10 flex items-start gap-3 rounded-2xl border border-[rgba(148,163,184,0.16)] bg-[#090D14]/80 p-4 text-xs leading-relaxed text-[#9BA9BD]">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#36D6C0]" aria-hidden="true" />
+              <p>
+                No age, sex, or government identifiers required. Manage history or delete your
+                account permanently anytime from Settings.
+              </p>
+            </div>
+          </div>
+
+          {/* Right Form Panel */}
+          <div className="mx-auto w-full max-w-md space-y-6 lg:col-span-6">
+            <div className="space-y-2 text-center lg:text-left">
               <Badge variant="teal" icon={<UserPlus className="h-3.5 w-3.5" />}>
                 Data-Minimized Registration
               </Badge>
-              <h1 className="font-display text-3xl font-extrabold text-midnight-navy">
+              <h1 className="font-display text-3xl font-bold text-[#F4F7FC]">
                 Create Optional Account
               </h1>
-              <p className="text-sm text-slate-muted">
-                Save your educational symptom summaries and manage privacy controls. No
-                age, sex, or clinical identity documents are requested.
+              <p className="text-sm text-[#9BA9BD]">
+                Save your educational symptom summaries and localize emergency contacts across devices.
               </p>
             </div>
 
@@ -79,7 +140,7 @@ export function RegisterPage() {
               <StatusBanner tone="urgent" title="Registration Failed" description={error} />
             )}
 
-            <Card surface="elevated" padding="lg">
+            <Card surface="glass" padding="lg">
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
                 <InputField
                   id="reg-name"
@@ -98,15 +159,34 @@ export function RegisterPage() {
                   error={errors.email?.message}
                   {...register('email')}
                 />
-                <InputField
-                  id="reg-password"
-                  type="password"
-                  label="Password"
-                  autoComplete="new-password"
-                  placeholder="At least 8 chars, letter + number"
-                  error={errors.password?.message}
-                  {...register('password')}
-                />
+                <div className="space-y-2">
+                  <InputField
+                    id="reg-password"
+                    type="password"
+                    showPasswordToggle
+                    label="Password"
+                    autoComplete="new-password"
+                    placeholder="At least 8 chars, letter + number"
+                    error={errors.password?.message}
+                    {...register('password')}
+                  />
+                  {/* Password strength visualization */}
+                  <div className="space-y-1">
+                    <div className="h-1.5 overflow-hidden rounded-full bg-[#090D14]">
+                      <div
+                        className="h-full rounded-full transition-all duration-300"
+                        style={{
+                          width: `${strength.score}%`,
+                          backgroundColor: strength.color,
+                        }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-[#9BA9BD]">
+                      <span>8+ chars • letter &amp; digit</span>
+                      <span style={{ color: strength.color }}>{strength.label}</span>
+                    </div>
+                  </div>
+                </div>
                 <SelectField
                   id="reg-region"
                   label="Preferred Emergency Services Region"
@@ -130,9 +210,9 @@ export function RegisterPage() {
                   Create Account
                 </Button>
               </form>
-              <p className="mt-5 border-t border-border-subtle pt-4 text-center text-xs text-slate-muted">
+              <p className="mt-5 border-t border-[rgba(148,163,184,0.14)] pt-4 text-center text-xs text-[#9BA9BD]">
                 Already have an account?{' '}
-                <Link to="/login" className="font-semibold text-royal-cobalt hover:underline">
+                <Link to="/login" className="font-semibold text-[#36D6C0] hover:underline">
                   Sign in
                 </Link>
               </p>

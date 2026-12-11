@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/Badge'
 import { BrandMark } from '@/components/ui/BrandMark'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { CircularScoreRing } from '@/components/ui/CircularScoreRing'
 import { Container } from '@/components/ui/Container'
 import { InputField, SelectField } from '@/components/ui/FormControls'
 import { Modal } from '@/components/ui/Modal'
@@ -13,15 +14,14 @@ import { StatusBanner } from '@/components/ui/StatusBanner'
 import { MedicalIntelligenceVisual } from '@/components/visuals/MedicalIntelligenceVisual'
 
 const COLOR_SWATCHES = [
-  { name: 'Midnight Navy', hex: '#101D35', className: 'bg-midnight-navy text-pure-white' },
-  { name: 'Deep Ink', hex: '#17243B', className: 'bg-deep-ink text-pure-white' },
-  { name: 'Royal Cobalt', hex: '#355CEB', className: 'bg-royal-cobalt text-pure-white' },
-  { name: 'Medical Teal', hex: '#21A89A', className: 'bg-medical-teal text-pure-white' },
-  { name: 'Porcelain', hex: '#F8F9F7', className: 'bg-porcelain text-midnight-navy border border-border-subtle' },
-  { name: 'Soft Blue Grey', hex: '#EFF3F8', className: 'bg-soft-blue-grey text-midnight-navy' },
-  { name: 'Mint', hex: '#DFF5EE', className: 'bg-mint text-midnight-navy' },
-  { name: 'Ice Blue', hex: '#E5EEFF', className: 'bg-ice-blue text-midnight-navy' },
-  { name: 'Warm Sand', hex: '#F3EFE7', className: 'bg-warm-sand text-midnight-navy' },
+  { name: 'Primary Canvas', hex: '#05070B', style: { backgroundColor: '#05070B', color: '#F4F7FC' } },
+  { name: 'Secondary Bg', hex: '#090D14', style: { backgroundColor: '#090D14', color: '#F4F7FC' } },
+  { name: 'Elevated Surface', hex: '#101722', style: { backgroundColor: '#101722', color: '#F4F7FC' } },
+  { name: 'Primary Accent', hex: '#7B9CFF', style: { backgroundColor: '#7B9CFF', color: '#05070B' } },
+  { name: 'Clinical Teal', hex: '#36D6C0', style: { backgroundColor: '#36D6C0', color: '#05070B' } },
+  { name: 'Soft Blue Glow', hex: '#456BFF', style: { backgroundColor: '#456BFF', color: '#F4F7FC' } },
+  { name: 'Text Primary', hex: '#F4F7FC', style: { backgroundColor: '#F4F7FC', color: '#05070B' } },
+  { name: 'Text Secondary', hex: '#9BA9BD', style: { backgroundColor: '#9BA9BD', color: '#05070B' } },
 ]
 
 export function DesignSystemPage() {
@@ -31,26 +31,27 @@ export function DesignSystemPage() {
     <PageTransition>
       <div className="py-12 sm:py-16">
         <Container className="space-y-14">
-          <div className="space-y-4">
+          <div className="clinical-glass space-y-4 rounded-3xl p-6 sm:p-8">
             <Badge variant="teal" icon={<Sparkles className="h-3.5 w-3.5" />}>
-              MediCare Design Language v1.0
+              MediCare Design Language v2.0
             </Badge>
-            <h1 className="font-display text-4xl font-extrabold text-midnight-navy sm:text-5xl">
-              Premium Clinical Intelligence Design System
+            <h1 className="font-display text-4xl font-bold text-[#F4F7FC] sm:text-5xl">
+              Cinematic Medical AI Design System
             </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-slate-muted">
-              Editorial healthcare aesthetic combining Manrope display typography, Inter
-              interface controls, calm porcelain surfaces, and purposeful Framer Motion primitives.
+            <p className="max-w-2xl text-base leading-relaxed text-[#9BA9BD]">
+              Obsidian dark clinical aesthetics uniting Space Grotesk &amp; Cormorant Garamond
+              typography, WebGL diagnostic visuals, and high-contrast safety primitives.
             </p>
           </div>
 
           <RevealSection className="space-y-4">
-            <h2 className="font-display text-2xl font-bold text-midnight-navy">Colour Palette</h2>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            <h2 className="font-display text-2xl font-bold text-[#F4F7FC]">Colour Palette</h2>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {COLOR_SWATCHES.map((swatch) => (
                 <div
                   key={swatch.name}
-                  className={`rounded-2xl p-4 shadow-card ${swatch.className}`}
+                  className="rounded-2xl border border-[rgba(148,163,184,0.2)] p-4 shadow-card"
+                  style={swatch.style}
                 >
                   <p className="font-display text-sm font-bold">{swatch.name}</p>
                   <p className="mt-1 font-mono text-xs opacity-80">{swatch.hex}</p>
@@ -60,10 +61,10 @@ export function DesignSystemPage() {
           </RevealSection>
 
           <RevealSection className="grid gap-8 lg:grid-cols-2">
-            <Card surface="elevated" padding="lg" className="space-y-6">
+            <Card surface="glass" padding="lg" className="space-y-6">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-xl font-bold text-midnight-navy">
-                  Interactive Controls & Badges
+                <h2 className="font-display text-xl font-bold text-[#F4F7FC]">
+                  Interactive Controls &amp; Badges
                 </h2>
                 <BrandMark size="sm" />
               </div>
@@ -71,13 +72,14 @@ export function DesignSystemPage() {
                 <Button variant="primary" rightIcon={<ArrowRight className="h-4 w-4" />}>
                   Primary Action
                 </Button>
-                <Button variant="secondary">Midnight Secondary</Button>
+                <Button variant="secondary">Elevated Dark</Button>
                 <Button variant="teal">Clinical Teal</Button>
                 <Button variant="outline" onClick={() => setModalOpen(true)}>
                   Open Modal
                 </Button>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <CircularScoreRing value={84} size={64} />
                 <Badge variant="positive" icon={<Check className="h-3.5 w-3.5" />}>
                   Informational Positive
                 </Badge>
@@ -110,7 +112,7 @@ export function DesignSystemPage() {
           </RevealSection>
 
           <RevealSection className="space-y-4">
-            <h2 className="font-display text-2xl font-bold text-midnight-navy">
+            <h2 className="font-display text-2xl font-bold text-[#F4F7FC]">
               Clinical Safety Banners
             </h2>
             <StatusBanner
@@ -133,7 +135,7 @@ export function DesignSystemPage() {
         title="Accessible Clinical Dialog"
         subtitle="Keyboard Escape, backdrop click, and ARIA dialog attributes supported."
       >
-        <p className="text-sm leading-relaxed text-slate-muted">
+        <p className="text-sm leading-relaxed text-[#9BA9BD]">
           Modal transitions respect system reduced-motion preferences while maintaining crisp
           contrast and readable spacing across desktop, tablet, and mobile viewports.
         </p>

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   Activity,
@@ -13,11 +13,18 @@ import {
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { CircularScoreRing } from '@/components/ui/CircularScoreRing'
 import { Container } from '@/components/ui/Container'
 import { PageTransition } from '@/components/ui/MotionPrimitives'
 import { StatusBanner } from '@/components/ui/StatusBanner'
 import { useAnalysis } from '@/hooks/useAnalysis'
 import { downloadSummaryFile } from '@/utils/reportExport'
+
+const OrbitalScanner3D = lazy(() =>
+  import('@/components/3d/OrbitalScanner3D').then((m) => ({
+    default: m.OrbitalScanner3D,
+  })),
+)
 
 export function ResultsPage() {
   const navigate = useNavigate()
@@ -33,14 +40,14 @@ export function ResultsPage() {
       <PageTransition>
         <div className="py-16 sm:py-24">
           <Container narrow>
-            <Card surface="elevated" padding="lg" className="space-y-5 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-soft-blue-grey text-royal-cobalt">
+            <Card surface="glass" padding="lg" className="space-y-5 text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7B9CFF]/30 bg-[#7B9CFF]/15 text-[#7B9CFF]">
                 <Activity className="h-7 w-7" aria-hidden="true" />
               </div>
-              <h1 className="font-display text-2xl font-extrabold text-midnight-navy sm:text-3xl">
+              <h1 className="font-display text-2xl font-bold text-[#F4F7FC] sm:text-3xl">
                 No Active Symptom Analysis
               </h1>
-              <p className="mx-auto max-w-md text-sm leading-relaxed text-slate-muted">
+              <p className="mx-auto max-w-md text-sm leading-relaxed text-[#9BA9BD]">
                 Start a symptom check to inspect ranked machine learning predictions,
                 matched features, and educational condition resources.
               </p>
@@ -60,10 +67,10 @@ export function ResultsPage() {
     <PageTransition>
       <div className="py-10 sm:py-14">
         <Container className="space-y-8">
-          {/* Header */}
-          <div className="flex flex-col justify-between gap-4 border-b border-border-subtle pb-6 lg:flex-row lg:items-end">
-            <div className="space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2">
+          {/* Futuristic Header Telemetry Card */}
+          <div className="clinical-glass flex flex-col justify-between gap-5 rounded-3xl p-6 sm:p-8 lg:flex-row lg:items-end">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <Badge
                   variant={
                     lastResult.result_status === 'emergency_flagged'
@@ -79,17 +86,18 @@ export function ResultsPage() {
                       ? 'Insufficient Signal / Abstention'
                       : 'Educational Ranked Output'}
                 </Badge>
-                <span className="text-xs text-slate-muted">
+                <span className="text-xs text-[#9BA9BD]">
                   Analyzed {formattedDate}
                 </span>
               </div>
-              <h1 className="font-display text-3xl font-extrabold text-midnight-navy sm:text-4xl">
+              <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl">
                 Your Symptom Analysis
               </h1>
-              <p className="text-sm text-slate-muted">
-                Model: <strong className="text-midnight-navy">{lastResult.model_algorithm}</strong>{' '}
-                ({lastResult.model_version}) • Session{' '}
-                <code className="rounded bg-soft-blue-grey px-1.5 py-0.5 text-xs">
+              <p className="text-sm text-[#9BA9BD]">
+                Model:{' '}
+                <strong className="text-[#F4F7FC]">{lastResult.model_algorithm}</strong> (
+                {lastResult.model_version}) • Session{' '}
+                <code className="rounded-md border border-[rgba(148,163,184,0.18)] bg-[#090D14] px-2 py-0.5 text-xs text-[#36D6C0]">
                   {lastResult.session_uuid.slice(0, 8)}
                 </code>
               </p>
@@ -126,7 +134,7 @@ export function ResultsPage() {
             </div>
           </div>
 
-          {/* Urgent Emergency Alert if Triggered */}
+          {/* Instant Urgent Emergency Alert (zero animation delay) */}
           {lastResult.emergency_notice.triggered && (
             <StatusBanner
               tone="urgent"
@@ -156,23 +164,26 @@ export function ResultsPage() {
           <div className="grid gap-8 lg:grid-cols-12">
             {/* Ranked Predictions Column */}
             <div className="space-y-5 lg:col-span-8">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-xl font-bold text-midnight-navy">
+              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                <h2 className="font-display text-xl font-bold text-[#F4F7FC]">
                   Ranked Educational Predictions
                 </h2>
-                <span className="text-xs font-medium text-slate-muted">
-                  Uncalibrated ML scores (not disease probabilities)
+                <span
+                  className="text-[11px] tracking-wider text-[#9BA9BD]"
+                  style={{ fontFamily: 'var(--font-mono-tech)' }}
+                >
+                  UNCALIBRATED ML SCORES — NOT DISEASE PROBABILITIES
                 </span>
               </div>
 
               {lastResult.predictions.length === 0 ? (
-                <Card surface="elevated" padding="lg" className="space-y-3">
-                  <p className="font-display text-base font-bold text-midnight-navy">
+                <Card surface="glass" padding="lg" className="space-y-3">
+                  <p className="font-display text-base font-bold text-[#F4F7FC]">
                     No confident predictions returned
                   </p>
-                  <p className="text-sm text-slate-muted">
+                  <p className="text-sm text-[#9BA9BD]">
                     The selected feature combination did not provide enough signal above the
-                    model’s minimum confidence threshold. Add more specific symptoms or consult a
+                    model&apos;s minimum confidence threshold. Add more specific symptoms or consult a
                     qualified healthcare professional.
                   </p>
                 </Card>
@@ -183,48 +194,63 @@ export function ResultsPage() {
                     return (
                       <Card
                         key={`${item.rank}-${item.disease_name}`}
-                        surface="elevated"
+                        surface="glass"
                         padding="lg"
+                        interactive
                         className="space-y-4"
                       >
-                        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+                        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                           <div className="flex items-start gap-3.5">
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-midnight-navy font-display text-sm font-extrabold text-pure-white tabular-nums">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#7B9CFF]/45 bg-[#7B9CFF]/15 font-display text-sm font-bold text-[#7B9CFF] tabular-nums">
                               #{item.rank}
                             </span>
                             <div>
-                              <h3 className="font-display text-lg font-bold text-midnight-navy capitalize">
+                              <h3 className="font-display text-xl font-bold text-[#F4F7FC] capitalize">
                                 {item.disease_name}
                               </h3>
-                              <p className="mt-0.5 text-xs text-slate-muted">
+                              <p className="mt-0.5 text-xs text-[#9BA9BD]">
                                 {item.score_label}
                               </p>
                             </div>
                           </div>
 
-                          <div className="text-left sm:text-right">
-                            <span className="font-display text-xl font-extrabold text-royal-cobalt tabular-nums">
-                              {pct.toFixed(1)}%
-                            </span>
-                            <p className="text-[11px] text-slate-muted">Model Score</p>
+                          <div className="flex items-center gap-3 self-end sm:self-center">
+                            <div className="text-right">
+                              <span
+                                className="block text-[10px] tracking-[0.16em] text-[#9BA9BD] uppercase"
+                                style={{ fontFamily: 'var(--font-mono-tech)' }}
+                              >
+                                Model Score
+                              </span>
+                              <span className="text-xs text-[#64748B]">
+                                Uncalibrated ranking
+                              </span>
+                            </div>
+                            <CircularScoreRing
+                              value={pct}
+                              size={70}
+                              strokeWidth={5.5}
+                              accentColor={item.rank === 1 ? '#36D6C0' : '#7B9CFF'}
+                              label={`${pct.toFixed(1)}%`}
+                            />
                           </div>
                         </div>
 
-                        {/* Score bar */}
-                        <div className="h-2 overflow-hidden rounded-full bg-soft-blue-grey">
+                        {/* Horizontal Score Bar */}
+                        <div className="h-1.5 overflow-hidden rounded-full bg-[#090D14]">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-royal-cobalt to-medical-teal"
+                            className="h-full rounded-full bg-gradient-to-r from-[#7B9CFF] to-[#36D6C0]"
                             style={{ width: `${Math.max(pct, 4)}%` }}
                           />
                         </div>
 
-                        <p className="text-sm leading-relaxed text-deep-ink/85">
+                        <p className="text-sm leading-relaxed text-[#E2E8F0]">
                           {item.explanation}
                         </p>
 
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-3">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(148,163,184,0.14)] pt-3.5">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-xs font-medium text-slate-muted">
+                            <span className="text-xs font-medium text-[#9BA9BD]">
                               Matched features:
                             </span>
                             {item.matched_symptoms.length > 0 ? (
@@ -234,7 +260,7 @@ export function ResultsPage() {
                                 </Badge>
                               ))
                             ) : (
-                              <span className="text-xs text-slate-muted">
+                              <span className="text-xs text-[#64748B]">
                                 Statistical feature combination
                               </span>
                             )}
@@ -263,11 +289,30 @@ export function ResultsPage() {
               )}
             </div>
 
-            {/* Explanation & Safety Sidebar */}
+            {/* Telemetry Visual + Explanation & Safety Sidebar */}
             <div className="space-y-5 lg:col-span-4">
+              <Card surface="glass" padding="none" className="overflow-hidden">
+                <div className="h-44 w-full border-b border-[rgba(148,163,184,0.12)] bg-[#05070B]/90">
+                  <Suspense fallback={<div className="h-full w-full animate-pulse bg-[#090D14]" />}>
+                    <OrbitalScanner3D />
+                  </Suspense>
+                </div>
+                <div className="p-4 text-xs text-[#9BA9BD]">
+                  <span
+                    className="block text-[10px] tracking-[0.18em] text-[#36D6C0] uppercase"
+                    style={{ fontFamily: 'var(--font-mono-tech)' }}
+                  >
+                    INFERENCE VECTOR VERIFIED
+                  </span>
+                  <p className="mt-1">
+                    Predictions reflect statistical feature correlations across validated vocabulary tokens.
+                  </p>
+                </div>
+              </Card>
+
               <Card surface="elevated" padding="md" className="space-y-3">
-                <div className="flex items-center gap-2 text-midnight-navy">
-                  <Cpu className="h-4 w-4 text-royal-cobalt" aria-hidden="true" />
+                <div className="flex items-center gap-2 text-[#F4F7FC]">
+                  <Cpu className="h-4 w-4 text-[#7B9CFF]" aria-hidden="true" />
                   <h2 className="font-display text-base font-bold">
                     Selected Input Features ({lastResult.validated_symptoms.length})
                   </h2>
@@ -280,41 +325,44 @@ export function ResultsPage() {
                   ))}
                 </div>
                 {lastResult.unsupported_symptoms.length > 0 && (
-                  <p className="text-xs text-caution">
+                  <p className="text-xs text-amber-300">
                     Ignored unsupported inputs: {lastResult.unsupported_symptoms.join(', ')}
                   </p>
                 )}
-                <p className="text-xs leading-relaxed text-slate-muted">
+                <p className="text-xs leading-relaxed text-[#9BA9BD]">
                   {lastResult.context_usage_note}
                 </p>
               </Card>
 
               <Card surface="sand" padding="md" className="space-y-3">
-                <div className="flex items-center gap-2 text-midnight-navy">
-                  <Info className="h-4 w-4 text-caution" aria-hidden="true" />
+                <div className="flex items-center gap-2 text-[#F4F7FC]">
+                  <Info className="h-4 w-4 text-amber-300" aria-hidden="true" />
                   <h2 className="font-display text-base font-bold">
                     Why This Is Not a Diagnosis
                   </h2>
                 </div>
-                <ul className="list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-deep-ink/85">
+                <ul className="list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-[#E2E8F0]">
                   {lastResult.limitations.map((lim) => (
                     <li key={lim}>{lim}</li>
                   ))}
                 </ul>
-                <p className="border-t border-amber-900/10 pt-2.5 text-xs font-medium text-deep-ink">
+                <p className="border-t border-amber-400/20 pt-2.5 text-xs font-medium text-[#F4F7FC]">
                   {lastResult.safety_notice}
                 </p>
               </Card>
 
-              <Card surface="subtle" padding="md" className="space-y-2">
-                <div className="flex items-center gap-2 text-midnight-navy">
-                  <ShieldAlert className="h-4 w-4 text-urgent" aria-hidden="true" />
+              <Card surface="subtle" padding="md" className="space-y-2 border-red-400/25">
+                <div className="flex items-center gap-2 text-[#F4F7FC]">
+                  <ShieldAlert className="h-4 w-4 text-red-400" aria-hidden="true" />
                   <h2 className="font-display text-sm font-bold">Emergency Reminder</h2>
                 </div>
-                <p className="text-xs leading-relaxed text-slate-muted">
+                <p className="text-xs leading-relaxed text-[#9BA9BD]">
                   {lastResult.emergency_notice.disclaimer} Emergency services (
                   {lastResult.emergency_notice.region}):{' '}
-                  <strong>{lastResult.emergency_notice.emergency_number}</strong>.
+                  <strong className="text-white">
+                    {lastResult.emergency_notice.emergency_number}
+                  </strong>
+                  .
                 </p>
               </Card>
             </div>

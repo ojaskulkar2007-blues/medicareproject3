@@ -46,6 +46,36 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t)
 }
 
+const CORE_PULSE_VERT = `
+  varying vec3 vNormalDir;
+  varying vec3 vViewDir;
+  varying vec3 vLocalPos;
+  void main() {
+    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+    vLocalPos = position;
+    vNormalDir = normalize(normalMatrix * normal);
+    vViewDir = normalize(-mvPosition.xyz);
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`
+
+const CORE_PULSE_FRAG = `
+  uniform float uTime;
+  uniform float uPulse;
+  uniform vec3 uPrimary;
+  uniform vec3 uTeal;
+  varying vec3 vNormalDir;
+  varying vec3 vViewDir;
+  varying vec3 vLocalPos;
+  void main() {
+    float fresnel = pow(1.0 - max(dot(vNormalDir, vViewDir), 0.0), 2.5);
+    float band = smoothstep(0.09, 0.0, abs(sin(vLocalPos.y * 4.2 - uTime * 1.9)));
+    vec3 col = mix(uPrimary, uTeal, fresnel * 0.65 + band * 0.4);
+    float alpha = clamp((fresnel * 0.52 + band * 0.24) * uPulse, 0.0, 0.78);
+    gl_FragColor = vec4(col, alpha);
+  }
+`
+
 function StaticFallbackCore() {
   return (
     <div
@@ -205,20 +235,40 @@ export function MedicalIntelligenceScene({
 
     const coreShellGeo = new THREE.IcosahedronGeometry(1.06, 3)
     const coreShellMat = new THREE.MeshPhysicalMaterial({
-      color: '#6D8CFF',
-      emissive: '#18243A',
-      emissiveIntensity: 0.45,
-      roughness: 0.18,
-      metalness: 0.1,
+      color: '#7B9CFF',
+      emissive: '#101722',
+      emissiveIntensity: 0.5,
+      roughness: 0.16,
+      metalness: 0.12,
       transparent: true,
       opacity: 0.24,
       clearcoat: 0.9,
-      clearcoatRoughness: 0.15,
+      clearcoatRoughness: 0.14,
       depthWrite: false,
     })
     const coreShellMesh = new THREE.Mesh(coreShellGeo, coreShellMat)
     rootGroup.add(coreShellMesh)
     disposables.push(coreShellGeo, coreShellMat)
+
+    // Custom GLSL Fresnel + scanning energy pulse aura
+    const holoFieldGeo = new THREE.SphereGeometry(1.36, 40, 40)
+    const holoFieldUniforms = {
+      uTime: { value: 0 },
+      uPulse: { value: 0.65 },
+      uPrimary: { value: new THREE.Color('#7B9CFF') },
+      uTeal: { value: new THREE.Color('#36D6C0') },
+    }
+    const holoFieldMat = new THREE.ShaderMaterial({
+      uniforms: holoFieldUniforms,
+      vertexShader: CORE_PULSE_VERT,
+      fragmentShader: CORE_PULSE_FRAG,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    })
+    const holoFieldMesh = new THREE.Mesh(holoFieldGeo, holoFieldMat)
+    rootGroup.add(holoFieldMesh)
+    disposables.push(holoFieldGeo, holoFieldMat)
 
     const latticeGeo = new THREE.IcosahedronGeometry(1.22, 1)
     const latticeMat = new THREE.MeshBasicMaterial({
@@ -459,6 +509,8 @@ export function MedicalIntelligenceScene({
       coreGlowSprite.scale.setScalar(1.8 + assemblyProgress * 0.35 + Math.sin(elapsed * 1.8) * 0.08)
       coreGlowMat.opacity = 0.36 + assemblyProgress * 0.22 + macroFocus * 0.14
       coreShellMat.opacity = 0.18 + assemblyProgress * 0.16 + macroFocus * 0.12
+      holoFieldUniforms.uTime.value = elapsed
+      holoFieldUniforms.uPulse.value = 0.45 + assemblyProgress * 0.42 + macroFocus * 0.55
       latticeMat.opacity = 0.14 + assemblyProgress * 0.26 + macroFocus * 0.22
       latticeMesh.rotation.y = -elapsed * 0.18 - p * 1.2
 

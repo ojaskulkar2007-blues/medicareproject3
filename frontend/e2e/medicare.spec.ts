@@ -43,6 +43,11 @@ test.describe('MediCare Cinematic 3D & Full-Stack QA', () => {
         () => document.documentElement.scrollWidth > window.innerWidth,
       )
       expect(overflow, `Horizontal overflow detected on ${route}`).toBe(false)
+      if (['/login', '/symptom-checker', '/analytics', '/privacy', '/settings'].includes(route)) {
+        const slug = route.replace('/', '') || 'home'
+        await page.waitForTimeout(350)
+        await page.screenshot({ path: `${SCRATCH_DIR}/route-${slug}-1440.png` })
+      }
     }
 
     expect(consoleErrors, `Console errors: ${consoleErrors.join('; ')}`).toEqual([])
@@ -67,7 +72,7 @@ test.describe('MediCare Cinematic 3D & Full-Stack QA', () => {
     const stage3 = page.getByTestId('scroll-stage-3')
 
     await expect(
-      page.getByRole('heading', { name: /Understand Your Health/i }),
+      page.getByRole('heading', { name: /Intelligence That Understands Health/i }),
     ).toBeVisible()
     await expect(page.getByText('READY', { exact: true })).toBeVisible()
     expect(Number(await stage1.evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0.85)
@@ -133,6 +138,8 @@ test.describe('MediCare Cinematic 3D & Full-Stack QA', () => {
     await page.waitForURL(/\/results\//)
     await expect(page.getByRole('heading', { name: /Your Symptom Analysis/i })).toBeVisible()
     await expect(page.getByText('Bernoulli Naive Bayes', { exact: true })).toBeVisible()
+    await page.waitForTimeout(450)
+    await page.screenshot({ path: `${SCRATCH_DIR}/route-results-1440.png` })
 
     // Responsive checks at 1440, 1280, 768, 390, 360
     for (const vp of VIEWPORTS) {
@@ -158,7 +165,7 @@ test.describe('MediCare Cinematic 3D & Full-Stack QA', () => {
       timeout: 3000,
     })
     await expect(
-      page.getByRole('heading', { name: /Understand Your Health/i }),
+      page.getByRole('heading', { name: /Intelligence That Understands Health/i }),
     ).toBeVisible()
   })
 })

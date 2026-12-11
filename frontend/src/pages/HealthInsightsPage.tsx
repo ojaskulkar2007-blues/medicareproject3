@@ -77,14 +77,14 @@ export function HealthInsightsPage() {
     <PageTransition>
       <div className="py-10 sm:py-14">
         <Container className="space-y-12">
-          <div className="max-w-3xl space-y-3 border-b border-border-subtle pb-6">
+          <div className="clinical-glass max-w-4xl space-y-3 rounded-3xl p-6 sm:p-8">
             <Badge variant="teal" icon={<HeartPulse className="h-3.5 w-3.5" />}>
               Preventive Literacy & Education
             </Badge>
-            <h1 className="font-display text-3xl font-extrabold text-midnight-navy sm:text-4xl">
+            <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl">
               Health Insights & Educational Guide
             </h1>
-            <p className="text-sm leading-relaxed text-slate-muted sm:text-base">
+            <p className="text-sm leading-relaxed text-[#9BA9BD] sm:text-base">
               Evidence-grounded public health fundamentals, symptom literacy articles,
               frequently asked questions, and a safeguarded terminology explainer.
             </p>
@@ -95,12 +95,12 @@ export function HealthInsightsPage() {
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-royal-cobalt" aria-hidden="true" />
-                  <h2 className="font-display text-lg font-bold text-midnight-navy">
+                  <Sparkles className="h-4 w-4 text-[#7B9CFF]" aria-hidden="true" />
+                  <h2 className="font-display text-lg font-bold text-[#F4F7FC]">
                     Educational Terminology & Navigation Assistant
                   </h2>
                 </div>
-                <p className="text-xs text-deep-ink/80">
+                <p className="text-xs text-[#E2E8F0]">
                   Clarifies medical terms and platform metrics using verified educational
                   references. Never diagnoses, prescribes, or replaces the ML classifier.
                 </p>
@@ -118,7 +118,7 @@ export function HealthInsightsPage() {
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
                 placeholder="Ask what a symptom term means or how to navigate MediCare..."
-                className="flex-1 rounded-xl border border-royal-cobalt/25 bg-pure-white px-4 py-2.5 text-sm text-deep-ink placeholder:text-slate-subtle focus:border-royal-cobalt focus:outline-none focus:ring-2 focus:ring-royal-cobalt/20"
+                className="flex-1 rounded-xl border border-[rgba(148,163,184,0.25)] bg-[#090D14]/90 px-4 py-2.5 text-sm text-[#F4F7FC] placeholder:text-[#64748B] focus:border-[#7B9CFF] focus:outline-none focus:ring-2 focus:ring-[#7B9CFF]/25"
               />
               <Button
                 type="submit"
@@ -139,7 +139,7 @@ export function HealthInsightsPage() {
                     setQuestion(item)
                     void submitQuestion(item)
                   }}
-                  className="rounded-full border border-royal-cobalt/20 bg-pure-white px-3 py-1 text-xs font-medium text-midnight-navy transition-colors hover:bg-soft-blue-grey cursor-pointer"
+                  className="rounded-full border border-[rgba(148,163,184,0.2)] bg-[#101722]/90 px-3 py-1.5 text-xs font-medium text-[#E2E8F0] transition-colors hover:border-[#7B9CFF]/55 hover:bg-[#7B9CFF]/15 cursor-pointer"
                 >
                   {item}
                 </button>
@@ -163,16 +163,16 @@ export function HealthInsightsPage() {
                       : 'Verified Medical Glossary'}
                   </Badge>
                   {assistantReply.matched_topics.length > 0 && (
-                    <span className="text-xs text-slate-muted">
+                    <span className="text-xs text-[#9BA9BD]">
                       Topics: {assistantReply.matched_topics.join(', ')}
                     </span>
                   )}
                 </div>
-                <p className="text-sm leading-relaxed text-deep-ink">
+                <p className="text-sm leading-relaxed text-[#E2E8F0]">
                   {assistantReply.answer}
                 </p>
-                <p className="flex items-center gap-1.5 border-t border-border-subtle pt-2.5 text-xs text-slate-muted">
-                  <ShieldAlert className="h-3.5 w-3.5 text-caution shrink-0" aria-hidden="true" />
+                <p className="flex items-center gap-1.5 border-t border-[rgba(148,163,184,0.14)] pt-2.5 text-xs text-[#9BA9BD]">
+                  <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
                   <span>{assistantReply.disclaimer}</span>
                 </p>
               </Card>
@@ -181,7 +181,7 @@ export function HealthInsightsPage() {
 
           {/* Educational Modules */}
           <section className="space-y-5">
-            <h2 className="font-display text-2xl font-bold text-midnight-navy">
+            <h2 className="font-display text-2xl font-bold text-[#F4F7FC]">
               Preventive Health & Symptom Literacy
             </h2>
             {loading ? (
@@ -194,16 +194,16 @@ export function HealthInsightsPage() {
             ) : (
               <div className="grid gap-5 md:grid-cols-2">
                 {modules.map((mod) => (
-                  <Card key={mod.id} surface="elevated" padding="lg" className="space-y-4">
+                  <Card key={mod.id} surface="glass" padding="lg" interactive className="space-y-4">
                     <div className="flex items-center justify-between gap-2">
                       <Badge variant="neutral">{mod.category}</Badge>
-                      <BookOpen className="h-4 w-4 text-royal-cobalt" aria-hidden="true" />
+                      <BookOpen className="h-4 w-4 text-[#7B9CFF]" aria-hidden="true" />
                     </div>
-                    <h3 className="font-display text-lg font-bold text-midnight-navy">
+                    <h3 className="font-display text-lg font-bold text-[#F4F7FC]">
                       {mod.title}
                     </h3>
-                    <p className="text-sm leading-relaxed text-slate-muted">{mod.summary}</p>
-                    <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-deep-ink/85">
+                    <p className="text-sm leading-relaxed text-[#9BA9BD]">{mod.summary}</p>
+                    <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-[#E2E8F0]">
                       {mod.takeaways.map((point) => (
                         <li key={point}>{point}</li>
                       ))}
@@ -212,7 +212,7 @@ export function HealthInsightsPage() {
                       href={mod.source_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-royal-cobalt hover:underline"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#36D6C0] hover:underline"
                     >
                       Source: {mod.source_name} <ExternalLink className="h-3.5 w-3.5" />
                     </a>
@@ -225,31 +225,31 @@ export function HealthInsightsPage() {
           {/* Frequently Asked Questions */}
           {faqs.length > 0 && (
             <section className="space-y-4">
-              <h2 className="font-display text-2xl font-bold text-midnight-navy">
+              <h2 className="font-display text-2xl font-bold text-[#F4F7FC]">
                 Frequently Asked Questions
               </h2>
               <div className="space-y-3">
                 {faqs.map((faq, idx) => {
                   const open = openFaq === idx
                   return (
-                    <Card key={faq.question} surface="elevated" padding="none">
+                    <Card key={faq.question} surface="glass" padding="none">
                       <button
                         type="button"
                         aria-expanded={open}
                         onClick={() => setOpenFaq(open ? null : idx)}
                         className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left cursor-pointer"
                       >
-                        <span className="font-display text-base font-bold text-midnight-navy">
+                        <span className="font-display text-base font-bold text-[#F4F7FC]">
                           {faq.question}
                         </span>
                         <ChevronDown
-                          className={`h-4 w-4 shrink-0 text-slate-muted transition-transform ${
-                            open ? 'rotate-180' : ''
+                          className={`h-4 w-4 shrink-0 text-[#9BA9BD] transition-transform ${
+                            open ? 'rotate-180 text-[#36D6C0]' : ''
                           }`}
                         />
                       </button>
                       {open && (
-                        <div className="border-t border-border-subtle px-6 py-4 text-sm leading-relaxed text-slate-muted">
+                        <div className="border-t border-[rgba(148,163,184,0.14)] px-6 py-4 text-sm leading-relaxed text-[#9BA9BD]">
                           {faq.answer}
                         </div>
                       )}

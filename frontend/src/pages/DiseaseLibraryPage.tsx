@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, BookOpen, RotateCcw, Search } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
@@ -11,6 +11,12 @@ import { StatusBanner } from '@/components/ui/StatusBanner'
 import { api, ApiError } from '@/services/api'
 import type { DiseaseSummary } from '@/types'
 import { cn } from '@/utils/cn'
+
+const DnaHelixNeuralScene = lazy(() =>
+  import('@/components/3d/DnaHelixNeuralScene').then((m) => ({
+    default: m.DnaHelixNeuralScene,
+  })),
+)
 
 const ALPHABET = ['All', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')]
 
@@ -89,29 +95,37 @@ export function DiseaseLibraryPage() {
     <PageTransition>
       <div className="py-10 sm:py-14">
         <Container className="space-y-8">
-          <div className="max-w-3xl space-y-3 border-b border-border-subtle pb-6">
-            <Badge variant="teal" icon={<BookOpen className="h-3.5 w-3.5" />}>
-              Curated Educational Reference
-            </Badge>
-            <h1 className="font-display text-3xl font-extrabold text-midnight-navy sm:text-4xl">
-              Disease Knowledge Library
-            </h1>
-            <p className="text-sm leading-relaxed text-slate-muted sm:text-base">
-              Verified educational summaries covering common symptoms, general causes, risk
-              factors, and warning signs—referencing established public health organizations
-              including WHO and NHS.
-            </p>
+          {/* Header Banner with 3D Molecular Anchor */}
+          <div className="clinical-glass grid items-center gap-6 rounded-3xl p-6 sm:p-8 lg:grid-cols-12">
+            <div className="space-y-3 lg:col-span-8">
+              <Badge variant="teal" icon={<BookOpen className="h-3.5 w-3.5" />}>
+                Curated Educational Reference
+              </Badge>
+              <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl">
+                Disease Knowledge Library
+              </h1>
+              <p className="max-w-2xl text-sm leading-relaxed text-[#9BA9BD] sm:text-base">
+                Verified educational summaries covering common symptoms, general causes, risk
+                factors, and warning signs—referencing established public health organizations
+                including WHO and NHS.
+              </p>
+            </div>
+            <div className="hidden h-44 lg:col-span-4 lg:block">
+              <Suspense fallback={<div className="h-full w-full animate-pulse rounded-2xl bg-[#090D14]" />}>
+                <DnaHelixNeuralScene compact />
+              </Suspense>
+            </div>
           </div>
 
           {/* Search & Filters */}
-          <Card surface="elevated" padding="md" className="space-y-4">
+          <Card surface="glass" padding="md" className="space-y-4">
             <div className="flex flex-col gap-3 md:flex-row md:items-center">
               <div className="relative flex-1">
                 <label htmlFor="disease-search" className="sr-only">
                   Search conditions or symptoms
                 </label>
                 <Search
-                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-subtle"
+                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#64748B]"
                   aria-hidden="true"
                 />
                 <input
@@ -128,7 +142,7 @@ export function DiseaseLibraryPage() {
                     }
                   }}
                   placeholder="Search conditions, symptoms, or clinical category..."
-                  className="w-full rounded-xl border border-border-strong bg-porcelain/70 py-2.5 pr-4 pl-10 text-sm text-deep-ink placeholder:text-slate-subtle focus:border-royal-cobalt focus:bg-pure-white focus:outline-none focus:ring-2 focus:ring-royal-cobalt/20"
+                  className="w-full rounded-xl border border-[rgba(148,163,184,0.22)] bg-[#090D14]/90 py-2.5 pr-4 pl-10 text-sm text-[#F4F7FC] placeholder:text-[#64748B] focus:border-[#7B9CFF] focus:bg-[#101722] focus:outline-none focus:ring-2 focus:ring-[#7B9CFF]/25"
                 />
               </div>
 
@@ -139,10 +153,10 @@ export function DiseaseLibraryPage() {
                     type="button"
                     onClick={() => setSelectedCategory(cat)}
                     className={cn(
-                      'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                      'rounded-full border px-3 py-1.5 text-xs font-medium transition-all cursor-pointer',
                       selectedCategory === cat
-                        ? 'border-midnight-navy bg-midnight-navy text-pure-white'
-                        : 'border-border-subtle bg-soft-blue-grey/70 text-deep-ink hover:bg-soft-blue-grey',
+                        ? 'border-[#36D6C0]/60 bg-[#36D6C0]/15 text-[#6DF0DD]'
+                        : 'border-[rgba(148,163,184,0.16)] bg-[#090D14]/75 text-[#9BA9BD] hover:text-[#F4F7FC]',
                     )}
                   >
                     {cat}
@@ -152,8 +166,13 @@ export function DiseaseLibraryPage() {
             </div>
 
             {/* A-Z Browsing Bar */}
-            <div className="flex flex-wrap items-center gap-1 border-t border-border-subtle pt-3">
-              <span className="mr-2 text-xs font-semibold text-slate-muted">A–Z:</span>
+            <div className="flex flex-wrap items-center gap-1 border-t border-[rgba(148,163,184,0.14)] pt-3">
+              <span
+                className="mr-2 text-[11px] font-semibold tracking-wider text-[#64748B] uppercase"
+                style={{ fontFamily: 'var(--font-mono-tech)' }}
+              >
+                A–Z:
+              </span>
               {ALPHABET.map((letter) => (
                 <button
                   key={letter}
@@ -162,8 +181,8 @@ export function DiseaseLibraryPage() {
                   className={cn(
                     'rounded-lg px-2 py-1 text-xs font-semibold transition-colors cursor-pointer',
                     selectedLetter === letter
-                      ? 'bg-royal-cobalt text-pure-white'
-                      : 'text-slate-muted hover:bg-soft-blue-grey hover:text-midnight-navy',
+                      ? 'bg-[#7B9CFF] text-[#05070B]'
+                      : 'text-[#9BA9BD] hover:bg-white/[0.06] hover:text-[#F4F7FC]',
                   )}
                 >
                   {letter}
@@ -199,10 +218,10 @@ export function DiseaseLibraryPage() {
             />
           ) : filtered.length === 0 ? (
             <Card surface="subtle" padding="lg" className="text-center">
-              <p className="font-display text-base font-bold text-midnight-navy">
+              <p className="font-display text-base font-bold text-[#F4F7FC]">
                 No conditions match your current filter
               </p>
-              <p className="mt-1 text-sm text-slate-muted">
+              <p className="mt-1 text-sm text-[#9BA9BD]">
                 Clear the search input or alphabetical filter to view all curated entries.
               </p>
               <Button
@@ -224,7 +243,7 @@ export function DiseaseLibraryPage() {
               {filtered.map((disease) => (
                 <Card
                   key={disease.slug}
-                  surface="elevated"
+                  surface="glass"
                   padding="lg"
                   interactive
                   className="flex flex-col justify-between"
@@ -232,21 +251,21 @@ export function DiseaseLibraryPage() {
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <Badge variant="cobalt">{disease.category}</Badge>
-                      <span className="text-[11px] text-slate-subtle">
+                      <span className="text-[11px] text-[#64748B]">
                         Reviewed {disease.last_reviewed_at}
                       </span>
                     </div>
-                    <h2 className="mt-3 font-display text-xl font-bold text-midnight-navy">
+                    <h2 className="mt-3 font-display text-xl font-bold text-[#F4F7FC]">
                       {disease.name}
                     </h2>
-                    <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-muted">
+                    <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#9BA9BD]">
                       {disease.overview}
                     </p>
                     <div className="mt-4 flex flex-wrap gap-1.5">
                       {disease.common_symptoms.slice(0, 3).map((sym) => (
                         <span
                           key={sym}
-                          className="rounded-lg bg-soft-blue-grey px-2.5 py-1 text-[11px] font-medium text-deep-ink"
+                          className="rounded-lg border border-[rgba(148,163,184,0.14)] bg-[#090D14] px-2.5 py-1 text-[11px] font-medium text-[#E2E8F0]"
                         >
                           {sym}
                         </span>
@@ -254,10 +273,10 @@ export function DiseaseLibraryPage() {
                     </div>
                   </div>
 
-                  <div className="mt-5 border-t border-border-subtle pt-4">
+                  <div className="mt-5 border-t border-[rgba(148,163,184,0.14)] pt-4">
                     <Link
                       to={`/diseases/${disease.slug}`}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-royal-cobalt hover:underline"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#36D6C0] transition-colors hover:text-[#6DF0DD]"
                     >
                       Read Condition Guide <ArrowRight className="h-4 w-4" />
                     </Link>

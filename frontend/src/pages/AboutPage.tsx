@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, BrainCircuit, Database, Lock, ShieldAlert } from 'lucide-react'
 import clinicalConsultImg from '@/assets/images/clinical-consultation.webp'
+import medicalLabImg from '@/assets/images/medical-laboratory.webp'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -12,13 +13,13 @@ export function AboutPage() {
     <PageTransition>
       <div className="py-10 sm:py-14">
         <Container className="space-y-12">
-          <div className="grid items-center gap-8 lg:grid-cols-12">
+          <div className="clinical-glass grid items-center gap-8 rounded-3xl p-6 sm:p-10 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-7">
               <Badge variant="cobalt">About MediCare</Badge>
-              <h1 className="font-display text-3xl font-extrabold text-midnight-navy sm:text-4xl">
+              <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl">
                 Transparent Clinical Intelligence, Designed for Public Health Literacy
               </h1>
-              <p className="text-base leading-relaxed text-slate-muted">
+              <p className="text-base leading-relaxed text-[#9BA9BD]">
                 MediCare is an AI-based disease prediction and healthcare education prototype
                 built to help users translate symptom patterns into clearer conversations with
                 healthcare professionals—while exposing every dataset assumption, metric, and
@@ -36,38 +37,40 @@ export function AboutPage() {
               </div>
             </div>
             <div className="lg:col-span-5">
-              <img
-                src={clinicalConsultImg}
-                alt="Physician and patient having an informed conversation in a clinical setting"
-                width={1344}
-                height={756}
-                className="rounded-3xl border border-border-subtle object-cover shadow-elevated"
-              />
+              <div className="overflow-hidden rounded-2xl border border-[rgba(148,163,184,0.2)] shadow-[0_20px_50px_rgba(0,0,0,0.65)]">
+                <img
+                  src={clinicalConsultImg}
+                  alt="Physician and patient having an informed conversation in a clinical setting"
+                  width={1344}
+                  height={756}
+                  className="aspect-video w-full object-cover brightness-95"
+                />
+              </div>
             </div>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-            <Card surface="elevated" padding="lg" className="space-y-3">
-              <Database className="h-6 w-6 text-royal-cobalt" aria-hidden="true" />
-              <h2 className="font-display text-xl font-bold text-midnight-navy">
+            <Card surface="glass" padding="lg" interactive className="space-y-3">
+              <Database className="h-6 w-6 text-[#7B9CFF]" aria-hidden="true" />
+              <h2 className="font-display text-xl font-bold text-[#F4F7FC]">
                 Dataset Provenance & Audit Discipline
               </h2>
-              <p className="text-sm leading-relaxed text-slate-muted">
+              <p className="text-sm leading-relaxed text-[#9BA9BD]">
                 The supervised ML pipeline is trained on the publicly available Mendeley Data{' '}
-                <em>“Disease and symptoms dataset 2023”</em> (DOI:{' '}
-                <code>10.17632/2cxccsxydc.1</code>, CC BY 4.0) via its MIT-licensed clean
+                <em>&ldquo;Disease and symptoms dataset 2023&rdquo;</em> (DOI:{' '}
+                <code className="text-[#36D6C0]">10.17632/2cxccsxydc.1</code>, CC BY 4.0) via its MIT-licensed clean
                 distribution. Before training, MediCare deduplicates identical rows, audits
                 class frequencies, enforces stratified splitting to prevent data leakage, and
                 documents sample limitations transparently.
               </p>
             </Card>
 
-            <Card surface="elevated" padding="lg" className="space-y-3">
-              <BrainCircuit className="h-6 w-6 text-medical-teal" aria-hidden="true" />
-              <h2 className="font-display text-xl font-bold text-midnight-navy">
+            <Card surface="glass" padding="lg" interactive className="space-y-3">
+              <BrainCircuit className="h-6 w-6 text-[#36D6C0]" aria-hidden="true" />
+              <h2 className="font-display text-xl font-bold text-[#F4F7FC]">
                 Responsible Machine Learning
               </h2>
-              <p className="text-sm leading-relaxed text-slate-muted">
+              <p className="text-sm leading-relaxed text-[#9BA9BD]">
                 MediCare trains and compares Decision Tree, Random Forest, and Bernoulli Naive
                 Bayes classifiers on identical feature preprocessing pipelines. Scores are
                 reported strictly as uncalibrated classifier rankings—not confirmed clinical
@@ -75,12 +78,12 @@ export function AboutPage() {
               </p>
             </Card>
 
-            <Card surface="sand" padding="lg" className="space-y-3">
-              <ShieldAlert className="h-6 w-6 text-urgent" aria-hidden="true" />
-              <h2 className="font-display text-xl font-bold text-midnight-navy">
+            <Card surface="sand" padding="lg" interactive className="space-y-3">
+              <ShieldAlert className="h-6 w-6 text-red-400" aria-hidden="true" />
+              <h2 className="font-display text-xl font-bold text-[#F4F7FC]">
                 Medical Safety First
               </h2>
-              <p className="text-sm leading-relaxed text-deep-ink/85">
+              <p className="text-sm leading-relaxed text-[#E2E8F0]">
                 Emergency red-flag screening runs independently of ML predictions. Selecting
                 critical indicators like severe chest pain, breathing distress, sudden weakness,
                 or fainting immediately displays urgent guidance and localized emergency contacts
@@ -88,17 +91,40 @@ export function AboutPage() {
               </p>
             </Card>
 
-            <Card surface="elevated" padding="lg" className="space-y-3">
-              <Lock className="h-6 w-6 text-midnight-navy" aria-hidden="true" />
-              <h2 className="font-display text-xl font-bold text-midnight-navy">
+            <Card surface="glass" padding="lg" interactive className="space-y-3">
+              <Lock className="h-6 w-6 text-[#7B9CFF]" aria-hidden="true" />
+              <h2 className="font-display text-xl font-bold text-[#F4F7FC]">
                 Privacy & Minimalism
               </h2>
-              <p className="text-sm leading-relaxed text-slate-muted">
+              <p className="text-sm leading-relaxed text-[#9BA9BD]">
                 Core symptom analysis requires zero login or personal demographics. Optional
                 accounts let users revisit educational summaries with Argon2 password hashing,
                 server-side expiring sessions, full history clearing, and one-click deletion.
               </p>
             </Card>
+          </div>
+
+          <div className="clinical-glass grid items-center gap-6 rounded-3xl p-6 sm:p-8 lg:grid-cols-12">
+            <div className="overflow-hidden rounded-2xl border border-[rgba(148,163,184,0.18)] lg:col-span-5">
+              <img
+                src={medicalLabImg}
+                alt="Modern clinical research environment analyzing diagnostic workflows"
+                width={1344}
+                height={756}
+                className="aspect-video w-full object-cover brightness-95"
+              />
+            </div>
+            <div className="space-y-3 lg:col-span-7">
+              <Badge variant="teal">Clinical Engineering Standards</Badge>
+              <h2 className="font-display text-2xl font-bold text-[#F4F7FC]">
+                Built with Reproducible Open-Source Science
+              </h2>
+              <p className="text-sm leading-relaxed text-[#9BA9BD]">
+                Every serialized model artifact records its training configuration, test split
+                metrics, and known limitations in SQLite/SQLAlchemy metadata—never relying on
+                opaque black-box scores or frontend simulation.
+              </p>
+            </div>
           </div>
         </Container>
       </div>

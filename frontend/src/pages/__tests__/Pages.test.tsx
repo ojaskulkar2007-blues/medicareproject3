@@ -7,6 +7,8 @@ import { AuthProvider } from '@/context/AuthContext'
 import { HomePage } from '@/pages/HomePage'
 import { SymptomCheckerPage } from '@/pages/SymptomCheckerPage'
 import { AnalyticsPage } from '@/pages/AnalyticsPage'
+import { LoginPage } from '@/pages/LoginPage'
+import { LegalPage } from '@/pages/LegalPage'
 import { evaluateLocalRedFlags } from '@/utils/redFlagScreening'
 
 function withProviders(ui: React.ReactNode) {
@@ -51,8 +53,16 @@ describe('Phase 3 Core Pages & Safety Logic', () => {
 
     await waitFor(() =>
       expect(
-        screen.getByRole('heading', { name: /Understand Your Health/i }),
+        screen.getByRole('heading', { name: /Intelligence That Understands Health/i }),
       ).toBeInTheDocument(),
+    )
+    expect(screen.getAllByRole('link', { name: /Start Symptom Analysis/i })[0]).toHaveAttribute(
+      'href',
+      '/symptom-checker',
+    )
+    expect(screen.getByRole('link', { name: /Explore MediCare/i })).toHaveAttribute(
+      'href',
+      '#medicare-experience',
     )
     await waitFor(() => expect(screen.getByText('READY')).toBeInTheDocument())
     expect(
@@ -159,6 +169,35 @@ describe('Phase 3 Core Pages & Safety Logic', () => {
     render(withProviders(<AnalyticsPage />))
     await waitFor(() =>
       expect(screen.getByText(/Models Have Not Been Trained Yet/i)).toBeInTheDocument(),
+    )
+  })
+
+  it('supports password visibility toggle on redesigned split-screen LoginPage', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ user: null }) }),
+    )
+    render(withProviders(<LoginPage />))
+
+    const pwInput = screen.getByLabelText(/^Password$/i) as HTMLInputElement
+    expect(pwInput.type).toBe('password')
+
+    await user.click(screen.getByRole('button', { name: /Show password/i }))
+    expect(pwInput.type).toBe('text')
+  })
+
+  it('renders readable LegalPage with interactive Table of Contents', () => {
+    render(withProviders(<LegalPage mode="disclaimer" />))
+    expect(
+      screen.getByRole('heading', { name: /Medical Safety & ML Output Disclaimer/i }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('navigation', { name: /Document table of contents/i }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /1\. Not a Medical Diagnosis/i })).toHaveAttribute(
+      'href',
+      '#section-1',
     )
   })
 })

@@ -12,10 +12,10 @@ describe('Phase 2 Design System', () => {
     )
 
     expect(
-      screen.getByRole('heading', { name: /Premium Clinical Intelligence Design System/i }),
+      screen.getByRole('heading', { name: /Cinematic Medical AI Design System/i }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/Midnight Navy/i)).toBeInTheDocument()
-    expect(screen.getByText(/Royal Cobalt/i)).toBeInTheDocument()
+    expect(screen.getByText(/Primary Canvas/i)).toBeInTheDocument()
+    expect(screen.getByText('#36D6C0')).toBeInTheDocument()
     expect(screen.getByRole('alert')).toHaveTextContent(/Immediate Medical Attention Notice/i)
   })
 })

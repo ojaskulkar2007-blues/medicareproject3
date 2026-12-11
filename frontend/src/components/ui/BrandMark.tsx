@@ -1,84 +1,98 @@
+import { Link } from 'react-router-dom'
 import { cn } from '@/utils/cn'
 
 interface BrandMarkProps {
-  variant?: 'light' | 'dark'
   size?: 'sm' | 'md' | 'lg'
-  showWordmark?: boolean
-  className?: string
+  inverted?: boolean
+  withTagline?: boolean
+  to?: string
+}
+
+const SIZE_MAP = {
+  sm: { box: 'h-8 w-8', text: 'text-base', sub: 'text-[9px]' },
+  md: { box: 'h-10 w-10', text: 'text-lg', sub: 'text-[10px]' },
+  lg: { box: 'h-12 w-12', text: 'text-2xl', sub: 'text-xs' },
 }
 
 export function BrandMark({
-  variant = 'light',
   size = 'md',
-  showWordmark = true,
-  className,
+  inverted: _inverted,
+  withTagline = false,
+  to = '/',
 }: BrandMarkProps) {
-  const iconSizes = {
-    sm: 'h-8 w-8',
-    md: 'h-9 w-9',
-    lg: 'h-11 w-11',
-  }
+  const s = SIZE_MAP[size]
+  void _inverted
 
-  const textSizes = {
-    sm: 'text-lg',
-    md: 'text-xl',
-    lg: 'text-2xl',
-  }
-
-  const isDark = variant === 'dark'
-
-  return (
-    <span className={cn('inline-flex items-center gap-2.5 select-none', className)}>
+  const inner = (
+    <span className="inline-flex items-center gap-3 group">
       <span
         className={cn(
-          'relative inline-flex items-center justify-center rounded-xl transition-transform duration-300',
-          iconSizes[size],
-          isDark
-            ? 'bg-white/10 ring-1 ring-white/15'
-            : 'bg-midnight-navy shadow-card ring-1 ring-midnight-navy/10',
+          'relative flex shrink-0 items-center justify-center rounded-xl border border-[#7B9CFF]/30 bg-gradient-to-br from-[#101722] to-[#090D14] shadow-[0_0_24px_rgba(69,107,255,0.22)] transition-all duration-300 group-hover:border-[#36D6C0]/55 group-hover:shadow-[0_0_32px_rgba(54,214,192,0.3)]',
+          s.box,
         )}
         aria-hidden="true"
       >
-        <svg viewBox="0 0 40 40" className="h-6 w-6" fill="none">
+        <svg viewBox="0 0 40 40" className="h-3/4 w-3/4" fill="none">
+          <path
+            d="M20 4L33.856 12V28L20 36L6.144 28V12L20 4Z"
+            stroke="url(#medicareHexGrad)"
+            strokeWidth="1.6"
+          />
           <circle
             cx="20"
             cy="20"
-            r="14"
-            stroke="#21A89A"
-            strokeOpacity="0.45"
-            strokeWidth="1.5"
+            r="10"
+            stroke="#36D6C0"
+            strokeOpacity="0.32"
+            strokeWidth="1"
+            strokeDasharray="2.5 2.5"
           />
           <path
-            d="M20 10V30M10 20H30"
-            stroke="#FFFFFF"
-            strokeWidth="3"
+            d="M20 12.5V27.5M12.5 20H27.5"
+            stroke="#F4F7FC"
+            strokeWidth="2.5"
             strokeLinecap="round"
           />
-          <circle cx="20" cy="20" r="3.6" fill="#21A89A" />
-          <circle cx="30" cy="11" r="2.3" fill="#355CEB" />
+          <circle cx="20" cy="20" r="3" fill="#36D6C0" />
+          <defs>
+            <linearGradient id="medicareHexGrad" x1="6" y1="4" x2="34" y2="36" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#7B9CFF" />
+              <stop offset="1" stopColor="#36D6C0" />
+            </linearGradient>
+          </defs>
         </svg>
       </span>
-      {showWordmark && (
-        <span className="flex flex-col leading-none">
-          <span
-            className={cn(
-              'font-display font-extrabold tracking-tight',
-              textSizes[size],
-              isDark ? 'text-pure-white' : 'text-midnight-navy',
-            )}
-          >
-            Medi<span className="text-medical-teal">Care</span>
-          </span>
-          <span
-            className={cn(
-              'font-editorial text-[10px] font-medium tracking-[0.14em] uppercase',
-              isDark ? 'text-white/60' : 'text-slate-subtle',
-            )}
-          >
-            Clinical Intelligence
-          </span>
+      <span className="flex flex-col leading-none">
+        <span
+          className={cn(
+            'font-display font-bold tracking-[0.12em] text-[#F4F7FC] transition-colors group-hover:text-white',
+            s.text,
+          )}
+        >
+          MEDICARE
         </span>
-      )}
+        {withTagline && (
+          <span
+            className={cn(
+              'mt-1 tracking-[0.18em] text-[#9BA9BD] uppercase',
+              s.sub,
+            )}
+            style={{ fontFamily: 'var(--font-mono-tech)' }}
+          >
+            MEDICAL AI CORE
+          </span>
+        )}
+      </span>
     </span>
+  )
+
+  return (
+    <Link
+      to={to}
+      className="inline-flex items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7B9CFF]"
+      aria-label="MediCare Home"
+    >
+      {inner}
+    </Link>
   )
 }

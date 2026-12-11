@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, ChevronDown } from 'lucide-react'
 import { MedicalIntelligenceScene } from '@/components/cinematic/MedicalIntelligenceScene'
 import { api, type HealthResponse } from '@/services/api'
 
@@ -210,24 +211,39 @@ export function ScrollExperience({
           >
             <div className="max-w-xl space-y-4 md:my-auto md:pb-8">
               <p
-                className="text-[11px] font-medium tracking-[0.22em] text-[#35C6B0] uppercase"
+                className="text-[11px] font-medium tracking-[0.22em] text-[#36D6C0] uppercase"
                 style={{ fontFamily: 'var(--font-mono-tech)' }}
               >
                 01 / MEDICAL INTELLIGENCE
               </p>
-              <h1 className="hero-editorial-title font-semibold text-white">
-                Understand Your Health.
+              <h1 className="hero-editorial-title font-semibold text-[#F4F7FC]">
+                Intelligence That{' '}
                 <br />
-                Discover What&apos;s Possible.
+                Understands Health.
               </h1>
-              <p className="max-w-lg text-[15px] leading-relaxed text-[#C4CEDE] sm:text-[17px]">
-                Transform symptoms into structured insights with intelligent analysis and
-                accessible health information.
+              <p className="max-w-lg text-[15px] leading-relaxed text-[#9BA9BD] sm:text-[17px]">
+                Explore an intelligent approach to symptom analysis, machine learning and
+                medical information — designed to make complex health data easier to understand.
               </p>
+              <div className="pointer-events-auto flex flex-wrap items-center gap-3 pt-2">
+                <Link
+                  to="/symptom-checker"
+                  className="btn-light-sweep inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#7B9CFF]/60 bg-gradient-to-r from-[#7B9CFF] to-[#456BFF] px-5 text-sm font-semibold text-[#05070B] shadow-[0_0_24px_rgba(69,107,255,0.3)] transition-all duration-200 hover:shadow-[0_0_32px_rgba(123,156,255,0.48)] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7B9CFF]"
+                >
+                  <span>Start Symptom Analysis</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <a
+                  href="#medicare-experience"
+                  className="inline-flex h-11 items-center justify-center rounded-xl border border-[rgba(148,163,184,0.22)] bg-[rgba(20,30,44,0.55)] px-5 text-sm font-medium text-[#F4F7FC] backdrop-blur-md transition-all duration-200 hover:border-[#7B9CFF]/60 hover:bg-[rgba(123,156,255,0.1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7B9CFF]"
+                >
+                  Explore MediCare
+                </a>
+              </div>
               <div className="flex items-center gap-3 pt-1">
-                <span className="h-[1px] w-7 bg-[#6D8CFF]" aria-hidden="true" />
+                <span className="h-[1px] w-7 bg-[#7B9CFF]" aria-hidden="true" />
                 <span
-                  className="text-[11px] tracking-[0.2em] text-[#B8C9E8] uppercase"
+                  className="text-[11px] tracking-[0.2em] text-[#9BA9BD] uppercase"
                   style={{ fontFamily: 'var(--font-mono-tech)' }}
                 >
                   AI-POWERED SYMPTOM ANALYSIS

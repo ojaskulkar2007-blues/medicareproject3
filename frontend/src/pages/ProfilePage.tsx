@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Save, User } from 'lucide-react'
+import { Save, Shield, User } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -45,8 +45,18 @@ function ProfileEditor({ user }: { user: AuthUser }) {
       {statusMsg && <StatusBanner tone="positive" title="Saved" description={statusMsg} />}
       {error && <StatusBanner tone="urgent" title="Error" description={error} />}
 
-      <Card surface="elevated" padding="lg">
-        <form onSubmit={handleSave} className="space-y-4">
+      <Card surface="glass" padding="lg">
+        <form onSubmit={handleSave} className="space-y-5">
+          <div className="flex items-center gap-4 border-b border-[rgba(148,163,184,0.14)] pb-5">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7B9CFF]/40 bg-[#7B9CFF]/15 font-display text-xl font-bold text-[#F4F7FC]">
+              {user.full_name.slice(0, 1).toUpperCase()}
+            </div>
+            <div>
+              <p className="font-display text-lg font-bold text-[#F4F7FC]">{user.full_name}</p>
+              <p className="text-xs text-[#9BA9BD]">{user.email}</p>
+            </div>
+          </div>
+
           <InputField
             id="profile-email"
             label="Email Address"
@@ -74,14 +84,21 @@ function ProfileEditor({ user }: { user: AuthUser }) {
             <option value="EU">European Union (112)</option>
             <option value="AU">Australia (000)</option>
           </SelectField>
-          <Button
-            type="submit"
-            variant="primary"
-            isLoading={saving}
-            leftIcon={<Save className="h-4 w-4" />}
-          >
-            Save Changes
-          </Button>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <Button
+              type="submit"
+              variant="primary"
+              isLoading={saving}
+              leftIcon={<Save className="h-4 w-4" />}
+            >
+              Save Changes
+            </Button>
+            <Link to="/settings">
+              <Button variant="outline" size="sm" leftIcon={<Shield className="h-4 w-4" />}>
+                Privacy &amp; Session Controls
+              </Button>
+            </Link>
+          </div>
         </form>
       </Card>
     </div>
@@ -96,11 +113,11 @@ export function ProfilePage() {
       <PageTransition>
         <div className="py-16">
           <Container narrow>
-            <Card surface="elevated" padding="lg" className="space-y-4 text-center">
-              <h1 className="font-display text-2xl font-bold text-midnight-navy">
+            <Card surface="glass" padding="lg" className="space-y-4 text-center">
+              <h1 className="font-display text-2xl font-bold text-[#F4F7FC]">
                 Authentication Required
               </h1>
-              <p className="text-sm text-slate-muted">
+              <p className="text-sm text-[#9BA9BD]">
                 Sign in to view and edit your profile settings.
               </p>
               <Link to="/login">
@@ -117,13 +134,16 @@ export function ProfilePage() {
     <PageTransition>
       <div className="py-10 sm:py-14">
         <Container narrow className="space-y-6">
-          <div className="space-y-2 border-b border-border-subtle pb-5">
+          <div className="clinical-glass space-y-2 rounded-3xl p-6 sm:p-8">
             <Badge variant="cobalt" icon={<User className="h-3.5 w-3.5" />}>
               User Profile
             </Badge>
-            <h1 className="font-display text-3xl font-extrabold text-midnight-navy">
+            <h1 className="font-display text-3xl font-bold text-[#F4F7FC]">
               Account Profile
             </h1>
+            <p className="text-sm text-[#9BA9BD]">
+              Manage your optional display name and default regional emergency helpline settings.
+            </p>
           </div>
 
           <ProfileEditor key={user.id} user={user} />

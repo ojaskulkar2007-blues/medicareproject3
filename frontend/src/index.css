@@ -1,126 +1,159 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
 
-@theme {
-  --color-midnight-navy: #101D35;
-  --color-deep-ink: #17243B;
-  --color-royal-cobalt: #355CEB;
-  --color-royal-cobalt-hover: #294BD1;
-  --color-medical-teal: #21A89A;
-  --color-medical-teal-dark: #18857A;
-
-  --color-porcelain: #F8F9F7;
-  --color-pure-white: #FFFFFF;
-  --color-soft-blue-grey: #EFF3F8;
-  --color-dark-surface: #111A2C;
-
-  --color-mint: #DFF5EE;
-  --color-ice-blue: #E5EEFF;
-  --color-warm-sand: #F3EFE7;
-
-  --color-positive: #15803D;
-  --color-positive-bg: #ECFDF5;
-  --color-caution: #B45309;
-  --color-caution-bg: #FFFBEB;
-  --color-urgent: #B91C1C;
-  --color-urgent-bg: #FEF2F2;
-
-  --color-slate-muted: #526077;
-  --color-slate-subtle: #707D93;
-  --color-border-subtle: #DCE3ED;
-  --color-border-strong: #C5D0E0;
-
-  --color-obsidian: #05070B;
-  --color-obsidian-surface: #0B1220;
-  --color-obsidian-cobalt: #6D8CFF;
-  --color-obsidian-teal: #35C6B0;
-  --color-obsidian-slate: #202B40;
-  --color-obsidian-navy: #18243A;
-  --color-obsidian-ice: #B8C9E8;
-  --color-obsidian-muted: #A1A1AA;
-
-  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
-  --font-serif-editorial: "Cormorant Garamond", Georgia, serif;
-  --font-mono-tech: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-editorial: "DM Sans", "Inter", system-ui, sans-serif;
-
-  --shadow-card: 0 2px 8px -2px rgba(16, 29, 53, 0.06), 0 1px 3px 0 rgba(16, 29, 53, 0.04);
-  --shadow-elevated: 0 12px 32px -8px rgba(16, 29, 53, 0.08), 0 4px 12px -4px rgba(16, 29, 53, 0.04);
-  --shadow-clinical: 0 24px 56px -14px rgba(16, 29, 53, 0.14), 0 8px 20px -6px rgba(16, 29, 53, 0.06);
-}
-
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: var(--mc-porcelain);
-    color: var(--mc-deep-ink);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    background-color: #05070b;
+    color: #f4f7fc;
+    color-scheme: dark;
+    scroll-behavior: smooth;
     overflow-x: clip;
   }
 
   body {
-    margin: 0;
-    min-height: 100vh;
-    background-color: var(--mc-porcelain);
-    color: var(--mc-deep-ink);
     overflow-x: clip;
+    background-color: #05070b;
+    color: #f4f7fc;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
   }
 
-  :focus-visible {
-    outline: 2px solid var(--mc-royal-cobalt);
-    outline-offset: 2px;
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-.clinical-grid-pattern {
-  background-image:
-    linear-gradient(to right, rgba(23, 36, 59, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(23, 36, 59, 0.04) 1px, transparent 1px);
-  background-size: 40px 40px;
-}
-
-.clinical-dark-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 44px 44px;
-}
-
-.obsidian-glass {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
 }
 
 .hero-editorial-title {
   font-family: var(--font-serif-editorial);
-  font-size: clamp(2.65rem, 5.6vw, 5.25rem);
-  line-height: 1.04;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.55rem, 5.4vw, 5.25rem);
+  line-height: 1.03;
+  letter-spacing: -0.022em;
+}
+
+.tech-label {
+  font-family: var(--font-mono-tech);
+  font-size: 11px;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+}
+
+/* Primary Frosted Clinical Glass Surface */
+.obsidian-glass,
+.clinical-glass {
+  background: rgba(20, 30, 44, 0.65);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(244, 247, 252, 0.05);
+}
+
+.clinical-glass-strong {
+  background: rgba(16, 23, 34, 0.85);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.65),
+    0 0 36px rgba(69, 107, 255, 0.08);
+}
+
+/* Subtle Holographic Diagnostic Grid */
+.clinical-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(123, 156, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(123, 156, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Luminous Light Sweep Hover Effect on Primary Buttons */
+.btn-light-sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-light-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  transform: translateX(-160%) skewX(-18deg);
+  background: linear-gradient(90deg,
+      transparent,
+      rgba(255, 255, 255, 0.35),
+      transparent);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-light-sweep:hover::after {
+  transform: translateX(300%) skewX(-18deg);
+}
+
+/* Subtle Anatomical / Holographic Scan Beam */
+@keyframes scanBeam {
+
+  0%,
+  100% {
+    transform: translateY(0%);
+    opacity: 0.25;
+  }
+
+  50% {
+    transform: translateY(100%);
+    opacity: 0.75;
+  }
+}
+
+.animate-scan-beam {
+  animation: scanBeam 5.5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto !important;
+
+  .animate-scan-beam,
+  .btn-light-sweep::after {
+    animation: none;
+    transition: none;
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+}
+
+.obsidian-vignette {
+  background: radial-gradient(circle at 50% 50%, transparent 48%, #05070b 100%);
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #05070b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(123, 156, 255, 0.45);
+}
+
+/* Accessible focus outlines across interactive elements */
+:focus-visible {
+  outline: 2px solid #7b9cff;
+  outline-offset: 2px;
 }
