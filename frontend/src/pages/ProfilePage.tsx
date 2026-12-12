@@ -45,7 +45,7 @@ function ProfileEditor({ user }: { user: AuthUser }) {
       {statusMsg && <StatusBanner tone="positive" title="Saved" description={statusMsg} />}
       {error && <StatusBanner tone="urgent" title="Error" description={error} />}
 
-      <Card surface="glass" padding="lg">
+      <Card surface="glass" interactive padding="lg">
         <form onSubmit={handleSave} className="space-y-5">
           <div className="flex items-center gap-4 border-b border-[rgba(148,163,184,0.14)] pb-5">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7B9CFF]/40 bg-[#7B9CFF]/15 font-display text-xl font-bold text-[#F4F7FC]">
@@ -132,20 +132,22 @@ export function ProfilePage() {
 
   return (
     <PageTransition>
-      <div className="py-10 sm:py-14">
-        <Container narrow className="space-y-6">
-          <div className="clinical-glass space-y-2 rounded-3xl p-6 sm:p-8">
-            <Badge variant="cobalt" icon={<User className="h-3.5 w-3.5" />}>
-              User Profile
-            </Badge>
-            <h1 className="font-display text-3xl font-bold text-[#F4F7FC]">
-              Account Profile
-            </h1>
-            <p className="text-sm text-[#9BA9BD]">
-              Manage your optional display name and default regional emergency helpline settings.
-            </p>
-          </div>
+      <div className="border-b border-[rgba(148,163,184,0.14)] bg-[#060910] py-10 sm:py-12">
+        <Container narrow className="space-y-2">
+          <Badge variant="cobalt" icon={<User className="h-3.5 w-3.5" />}>
+            User Profile
+          </Badge>
+          <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl">
+            Account Profile
+          </h1>
+          <p className="text-sm text-[#9BA9BD]">
+            Manage your optional display name and default regional emergency helpline settings.
+          </p>
+        </Container>
+      </div>
 
+      <div className="py-10 sm:py-12">
+        <Container narrow>
           <ProfileEditor key={user.id} user={user} />
         </Container>
       </div>

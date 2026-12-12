@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
+import anatomyTorsoImg from '@/assets/images/anatomy-scanner-torso.webp'
 import type { SymptomCategory } from '@/types'
 import { cn } from '@/utils/cn'
 
@@ -12,10 +14,11 @@ interface BodyRegionNode {
   category: SymptomCategory
   label: string
   systemName: string
-  cx: number
-  cy: number
-  labelX: number
-  labelY: number
+  hint: string
+  /** Normalized coordinates (percentage of container 3:4 box matching anatomy-scanner-torso.webp) */
+  xPct: number
+  yPct: number
+  labelTopPct: number
   align: 'left' | 'right'
 }
 
@@ -23,62 +26,62 @@ const REGIONS: BodyRegionNode[] = [
   {
     category: 'Neurological',
     label: 'Neuro',
-    systemName: 'Cranium & Nervous',
-    cx: 120,
-    cy: 44,
-    labelX: 196,
-    labelY: 36,
+    systemName: 'Cranium & Nervous System',
+    hint: 'Headache, dizziness, numbness, tremors, visual changes',
+    xPct: 50,
+    yPct: 16.5,
+    labelTopPct: 14,
     align: 'right',
   },
   {
     category: 'Respiratory',
     label: 'Lungs',
-    systemName: 'Airway & Thoracic',
-    cx: 102,
-    cy: 112,
-    labelX: 18,
-    labelY: 96,
+    systemName: 'Airway & Pulmonary Tract',
+    hint: 'Cough, wheezing, congestion, shortness of breath',
+    xPct: 41.5,
+    yPct: 43,
+    labelTopPct: 37,
     align: 'left',
   },
   {
     category: 'Cardiovascular',
     label: 'Cardio',
-    systemName: 'Cardiac & Vascular',
-    cx: 136,
-    cy: 122,
-    labelX: 196,
-    labelY: 116,
-    align: 'right',
-  },
-  {
-    category: 'Digestive',
-    label: 'GI',
-    systemName: 'Abdominal & Digestive',
-    cx: 120,
-    cy: 164,
-    labelX: 18,
-    labelY: 168,
-    align: 'left',
-  },
-  {
-    category: 'Musculoskeletal',
-    label: 'Joints',
-    systemName: 'Spine & Locomotor',
-    cx: 120,
-    cy: 215,
-    labelX: 196,
-    labelY: 212,
+    systemName: 'Cardiac & Vascular Core',
+    hint: 'Palpitations, chest pressure, irregular heart rate',
+    xPct: 53.5,
+    yPct: 48.5,
+    labelTopPct: 47,
     align: 'right',
   },
   {
     category: 'Skin',
     label: 'Skin',
-    systemName: 'Dermal Layer',
-    cx: 66,
-    cy: 158,
-    labelX: 18,
-    labelY: 230,
+    systemName: 'Dermal & Epidermal Layer',
+    hint: 'Rash, lesions, flushing, itching, dry patches',
+    xPct: 24.5,
+    yPct: 55.5,
+    labelTopPct: 59,
     align: 'left',
+  },
+  {
+    category: 'Digestive',
+    label: 'GI',
+    systemName: 'Abdominal & Digestive Tract',
+    hint: 'Nausea, reflux, abdominal cramping, bloating',
+    xPct: 49.5,
+    yPct: 68,
+    labelTopPct: 72,
+    align: 'left',
+  },
+  {
+    category: 'Musculoskeletal',
+    label: 'Joints',
+    systemName: 'Spine, Bones & Joints',
+    hint: 'Back pain, stiffness, muscle ache, reduced mobility',
+    xPct: 51,
+    yPct: 81.5,
+    labelTopPct: 82,
+    align: 'right',
   },
 ]
 
@@ -88,20 +91,23 @@ export function AnatomicalBodyScanner({
   categoryCounts,
 }: AnatomicalBodyScannerProps) {
   const prefersReducedMotion = Boolean(useReducedMotion())
+  const [hoveredCategory, setHoveredCategory] = useState<SymptomCategory | null>(null)
+
+  const highlightedMeta = REGIONS.find(
+    (r) => r.category === (hoveredCategory ?? (activeCategory !== 'All' ? activeCategory : null)),
+  )
 
   return (
-    <div className="clinical-glass relative overflow-hidden rounded-2xl p-4 sm:p-5">
+    <div className="clinical-glass relative overflow-hidden rounded-3xl p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
           <p
             className="text-[10px] font-medium tracking-[0.2em] text-[#36D6C0] uppercase"
             style={{ fontFamily: 'var(--font-mono-tech)' }}
           >
-            ANATOMICAL SYSTEM FILTER
+            ANATOMICAL ATLAS
           </p>
-          <p className="text-xs text-[#9BA9BD]">
-            Select a body zone to filter symptoms
-          </p>
+          <p className="text-xs text-[#9BA9BD]">Tap a biological zone to focus</p>
         </div>
         <button
           type="button"
@@ -117,103 +123,73 @@ export function AnatomicalBodyScanner({
         </button>
       </div>
 
-      {/* Holographic Silhouette Frame */}
-      <div className="relative mx-auto flex h-[280px] w-full max-w-[260px] items-center justify-center overflow-hidden rounded-xl border border-[rgba(148,163,184,0.12)] bg-[#05070B]/85">
-        <div className="clinical-grid-bg pointer-events-none absolute inset-0 opacity-70" />
+      {/* Nano Banana Translucent Borosilicate Anatomical Bust + Targeting Reticles */}
+      <div className="relative mx-auto aspect-[3/4] w-full max-w-[290px] overflow-hidden rounded-2xl border border-[rgba(148,163,184,0.14)] bg-[#05070B]">
+        <div className="clinical-grid-bg pointer-events-none absolute inset-0 opacity-60" />
+
+        <img
+          src={anatomyTorsoImg}
+          alt="Translucent glass human anatomical silhouette illustrating internal systems"
+          width={864}
+          height={1152}
+          className="masked-biophotonic pointer-events-none relative z-10 h-full w-full object-contain select-none"
+        />
 
         {!prefersReducedMotion && (
           <div
-            className="animate-scan-beam pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-transparent via-[#36D6C0]/18 to-transparent"
+            className="animate-scan-beam pointer-events-none absolute inset-x-0 top-0 z-20 h-10 bg-gradient-to-b from-transparent via-[#36D6C0]/20 to-transparent"
             aria-hidden="true"
           />
         )}
 
-        <svg viewBox="0 0 240 270" className="relative z-10 h-full w-full" aria-label="Interactive human anatomical region selector">
-          <defs>
-            <linearGradient id="bodyWireGrad" x1="120" y1="15" x2="120" y2="258" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#7B9CFF" stopOpacity="0.65" />
-              <stop offset="0.55" stopColor="#36D6C0" stopOpacity="0.5" />
-              <stop offset="1" stopColor="#7B9CFF" stopOpacity="0.25" />
-            </linearGradient>
-          </defs>
-
-          {/* Educational Stylized Anatomical Torso & Head Silhouette */}
-          <path
-            d="M120 20 C134 20 144 30 144 45 C144 58 136 66 130 68 L131 78 C156 84 176 98 182 126 L192 178 C194 185 184 188 180 180 L166 132 L162 192 L166 254 L145 254 L138 198 L120 198 L102 198 L95 254 L74 254 L78 192 L74 132 L60 180 C56 188 46 185 48 178 L58 126 C64 98 84 84 109 78 L110 68 C104 66 96 58 96 45 C96 30 106 20 120 20 Z"
-            fill="rgba(16, 23, 34, 0.72)"
-            stroke="url(#bodyWireGrad)"
-            strokeWidth="1.5"
-          />
-
-          {/* Central neural spine line */}
-          <line
-            x1="120"
-            y1="56"
-            x2="120"
-            y2="198"
-            stroke="#7B9CFF"
-            strokeOpacity="0.28"
-            strokeWidth="1.2"
-            strokeDasharray="3 3"
-          />
-
-          {/* Interactive Anatomical System Nodes */}
+        {/* SVG Leader Conduits + Animated Target Nodes */}
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 z-20 h-full w-full"
+          aria-hidden="true"
+        >
           {REGIONS.map((region) => {
-            const isActive = activeCategory === region.category
+            const isActive = activeCategory === region.category || hoveredCategory === region.category
             const selectedCount = categoryCounts[region.category] ?? 0
             const hasSelected = selectedCount > 0
+            const endX = region.align === 'left' ? 16 : 84
 
             return (
               <g key={region.category}>
-                {/* Leader line */}
                 <line
-                  x1={region.cx}
-                  y1={region.cy}
-                  x2={region.labelX}
-                  y2={region.labelY}
-                  stroke={isActive || hasSelected ? '#36D6C0' : 'rgba(148,163,184,0.3)'}
-                  strokeWidth={isActive ? '1.4' : '0.9'}
-                  strokeDasharray={isActive ? undefined : '2 2'}
+                  x1={region.xPct}
+                  y1={region.yPct}
+                  x2={endX}
+                  y2={region.labelTopPct}
+                  stroke={hasSelected || isActive ? '#36D6C0' : 'rgba(148,163,184,0.34)'}
+                  strokeWidth={isActive ? '0.55' : '0.32'}
+                  strokeDasharray={isActive ? undefined : '1.2 1.2'}
                 />
-
-                {/* Outer glow ring when active or symptoms picked */}
                 {(isActive || hasSelected) && (
                   <circle
-                    cx={region.cx}
-                    cy={region.cy}
-                    r={isActive ? 13 : 10}
-                    fill={hasSelected ? 'rgba(54, 214, 192, 0.16)' : 'rgba(123, 156, 255, 0.18)'}
+                    cx={region.xPct}
+                    cy={region.yPct}
+                    r={isActive ? '4.1' : '3.2'}
+                    fill={hasSelected ? 'rgba(54,214,192,0.18)' : 'rgba(123,156,255,0.22)'}
                     stroke={hasSelected ? '#36D6C0' : '#7B9CFF'}
-                    strokeWidth="1"
+                    strokeWidth="0.45"
                   />
                 )}
-
-                {/* Clickable target node */}
                 <circle
-                  cx={region.cx}
-                  cy={region.cy}
-                  r="6"
-                  fill={hasSelected ? '#36D6C0' : isActive ? '#7B9CFF' : '#101722'}
-                  stroke={hasSelected ? '#F4F7FC' : '#7B9CFF'}
-                  strokeWidth="1.5"
-                  className="cursor-pointer transition-all"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Filter ${region.systemName} symptoms (${selectedCount} selected)`}
-                  onClick={() => onSelectCategory(isActive ? 'All' : region.category)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      onSelectCategory(isActive ? 'All' : region.category)
-                    }
-                  }}
+                  cx={region.xPct}
+                  cy={region.yPct}
+                  r="1.75"
+                  fill={hasSelected ? '#36D6C0' : isActive ? '#7B9CFF' : '#F4F7FC'}
+                  stroke="#05070B"
+                  strokeWidth="0.4"
                 />
               </g>
             )
           })}
         </svg>
 
-        {/* Accessible HTML Overlay Region Labels */}
+        {/* Accessible Clickable Region Pills */}
         {REGIONS.map((region) => {
           const isActive = activeCategory === region.category
           const selectedCount = categoryCounts[region.category] ?? 0
@@ -221,20 +197,25 @@ export function AnatomicalBodyScanner({
             <button
               key={`btn-${region.category}`}
               type="button"
+              onMouseEnter={() => setHoveredCategory(region.category)}
+              onMouseLeave={() => setHoveredCategory(null)}
+              onFocus={() => setHoveredCategory(region.category)}
+              onBlur={() => setHoveredCategory(null)}
               onClick={() => onSelectCategory(isActive ? 'All' : region.category)}
+              aria-label={`Filter ${region.systemName} symptoms (${selectedCount} selected)`}
               style={{
-                top: `${(region.labelY / 270) * 100}%`,
+                top: `${region.labelTopPct}%`,
                 left: region.align === 'left' ? '6px' : undefined,
                 right: region.align === 'right' ? '6px' : undefined,
                 transform: 'translateY(-50%)',
               }}
               className={cn(
-                'absolute z-20 inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-medium transition-all cursor-pointer',
+                'absolute z-30 inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-medium backdrop-blur-md transition-all cursor-pointer',
                 isActive
-                  ? 'border-[#7B9CFF] bg-[#7B9CFF]/25 text-[#F4F7FC] shadow-[0_0_12px_rgba(123,156,255,0.35)]'
+                  ? 'border-[#7B9CFF] bg-[#7B9CFF]/25 text-[#F4F7FC] shadow-[0_0_16px_rgba(123,156,255,0.4)]'
                   : selectedCount > 0
-                    ? 'border-[#36D6C0]/55 bg-[#36D6C0]/15 text-[#6DF0DD]'
-                    : 'border-[rgba(148,163,184,0.18)] bg-[#090D14]/90 text-[#9BA9BD] hover:border-[#7B9CFF]/50 hover:text-[#F4F7FC]',
+                    ? 'border-[#36D6C0]/60 bg-[#36D6C0]/18 text-[#6DF0DD]'
+                    : 'border-[rgba(148,163,184,0.2)] bg-[#090D14]/88 text-[#9BA9BD] hover:border-[#7B9CFF]/55 hover:text-[#F4F7FC]',
               )}
             >
               <span>{region.label}</span>
@@ -248,8 +229,20 @@ export function AnatomicalBodyScanner({
         })}
       </div>
 
-      {/* General Systemic Quick Filter */}
-      <div className="mt-3 flex items-center justify-between gap-2 text-xs">
+      {/* Live Contextual Anatomical Telemetry Readout */}
+      <div className="mt-3 rounded-xl border border-[rgba(148,163,184,0.14)] bg-[#090D14]/85 p-3 text-xs">
+        <p className="font-display text-xs font-semibold text-[#F4F7FC]">
+          {highlightedMeta ? highlightedMeta.systemName : 'Whole-Body Diagnostic Atlas'}
+        </p>
+        <p className="mt-0.5 text-[11px] leading-snug text-[#9BA9BD]">
+          {highlightedMeta
+            ? highlightedMeta.hint
+            : 'Hover or tap an anatomical system pin above to filter matching symptoms.'}
+        </p>
+      </div>
+
+      {/* Systemic / General Quick Filter */}
+      <div className="mt-2.5 flex items-center justify-between gap-2 text-xs">
         <button
           type="button"
           onClick={() =>

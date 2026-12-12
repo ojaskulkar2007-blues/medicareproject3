@@ -31,6 +31,7 @@ import { api, ApiError } from '@/services/api'
 import type { EmergencyRegionCode, SymptomCategory, SymptomItem } from '@/types'
 import { cn } from '@/utils/cn'
 import { EMERGENCY_NUMBERS, evaluateLocalRedFlags } from '@/utils/redFlagScreening'
+import neuroImg from '@/assets/images/category-neuro.webp'
 
 const CATEGORIES: Array<'All' | SymptomCategory> = [
   'All',
@@ -42,6 +43,14 @@ const CATEGORIES: Array<'All' | SymptomCategory> = [
   'Musculoskeletal',
   'Cardiovascular',
 ]
+
+const DURATION_OPTIONS = ['< 24 hours', '1-3 days', '4-7 days', '> 1 week'] as const
+const SEVERITY_OPTIONS: Array<{ value: 'mild' | 'moderate' | 'severe'; label: string }> = [
+  { value: 'mild', label: 'Mild' },
+  { value: 'moderate', label: 'Moderate' },
+  { value: 'severe', label: 'Severe' },
+]
+const FREQUENCY_OPTIONS = ['Intermittent', 'Persistent', 'Worsening'] as const
 
 const MIN_SYMPTOMS_REQUIRED = 2
 
@@ -254,46 +263,56 @@ export function SymptomCheckerPage() {
 
   return (
     <PageTransition>
-      <div className="py-10 sm:py-14">
-        <Container className="space-y-8">
-          {/* Futuristic Diagnostic Console Header */}
-          <div className="clinical-glass flex flex-col justify-between gap-5 rounded-3xl p-6 sm:p-8 lg:flex-row lg:items-end">
-            <div className="max-w-2xl space-y-3">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Badge variant="cobalt" icon={<Sparkles className="h-3.5 w-3.5" />}>
-                  No Account Required
-                </Badge>
-                <span
-                  className="text-[11px] tracking-[0.18em] text-[#36D6C0] uppercase tabular-nums"
-                  style={{ fontFamily: 'var(--font-mono-tech)' }}
-                >
-                  {catalog.length > 0 ? `${catalog.length} VALIDATED FEATURES` : 'LOADING VOCABULARY'}
-                </span>
-              </div>
-              <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl">
-                Symptom Analysis Workbench
-              </h1>
-              <p className="text-sm leading-relaxed text-[#9BA9BD] sm:text-base">
-                Search verified clinical symptoms or click anatomical body zones below.
-                Urgent warning signs are screened independently before ML classification.
-              </p>
-            </div>
-            <div className="w-full sm:w-64">
-              <SelectField
-                id="emergency-region-select"
-                label="Emergency Region"
-                value={emergencyRegion}
-                onChange={(e) => setEmergencyRegion(e.target.value as EmergencyRegionCode)}
-              >
-                {Object.entries(EMERGENCY_NUMBERS).map(([code, info]) => (
-                  <option key={code} value={code}>
-                    {info.label} ({info.number})
-                  </option>
-                ))}
-              </SelectField>
-            </div>
-          </div>
+      {/* Atmospheric Seamless Header Strip */}
+      <div className="relative overflow-hidden border-b border-[rgba(148,163,184,0.12)] bg-[#060910] py-10 sm:py-12">
+        <img
+          src={neuroImg}
+          alt=""
+          aria-hidden="true"
+          className="masked-fade-right pointer-events-none absolute inset-y-0 right-0 hidden h-full w-1/2 object-cover opacity-28 lg:block"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#060910] via-[#060910]/85 to-transparent" />
 
+        <Container className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="max-w-2xl space-y-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Badge variant="cobalt" icon={<Sparkles className="h-3.5 w-3.5" />}>
+                No Account Required
+              </Badge>
+              <span
+                className="text-[11px] tracking-[0.18em] text-[#36D6C0] uppercase tabular-nums"
+                style={{ fontFamily: 'var(--font-mono-tech)' }}
+              >
+                {catalog.length > 0 ? `${catalog.length} VALIDATED FEATURES` : 'LOADING VOCABULARY'}
+              </span>
+            </div>
+            <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl lg:text-5xl">
+              Symptom Analysis Workbench
+            </h1>
+            <p className="text-sm leading-relaxed text-[#9BA9BD] sm:text-base">
+              Tap an anatomical region on the sculpted glass atlas or search curated dataset
+              symptoms below. Emergency red flags evaluate independently before inference.
+            </p>
+          </div>
+          <div className="w-full sm:w-64">
+            <SelectField
+              id="emergency-region-select"
+              label="Emergency Region"
+              value={emergencyRegion}
+              onChange={(e) => setEmergencyRegion(e.target.value as EmergencyRegionCode)}
+            >
+              {Object.entries(EMERGENCY_NUMBERS).map(([code, info]) => (
+                <option key={code} value={code}>
+                  {info.label} ({info.number})
+                </option>
+              ))}
+            </SelectField>
+          </div>
+        </Container>
+      </div>
+
+      <div className="py-8 sm:py-12">
+        <Container className="space-y-8">
           {/* Instant Independent Emergency Red-Flag Alert */}
           {redFlagNotice.triggered && (
             <StatusBanner
@@ -314,7 +333,7 @@ export function SymptomCheckerPage() {
 
           {/* 3-Zone Responsive Futuristic Diagnostic Layout */}
           <div className="grid gap-6 lg:grid-cols-12">
-            {/* Anatomical Context Panel */}
+            {/* Anatomical Atlas Context Panel */}
             <div className="lg:col-span-3">
               <div className="lg:sticky lg:top-24">
                 <AnatomicalBodyScanner
@@ -325,12 +344,12 @@ export function SymptomCheckerPage() {
               </div>
             </div>
 
-            {/* Center Workspace: Search, Category Pills, Symptoms & Context */}
+            {/* Center Workspace: Search, Category Pills, Symptoms & Segmented Context */}
             <div className="space-y-6 lg:col-span-5">
               <Card surface="glass" padding="lg" className="space-y-5">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="font-display text-lg font-bold text-[#F4F7FC]">
-                    1. Search & Select Symptoms
+                    1. Search &amp; Select Symptoms
                   </h2>
                   <span
                     className="text-[11px] font-medium text-[#9BA9BD] tabular-nums"
@@ -388,7 +407,7 @@ export function SymptomCheckerPage() {
                   )}
                 </div>
 
-                {/* Clinical Category Filter Tabs */}
+                {/* Animated LayoutId Clinical Category Filter Pills */}
                 <div
                   role="tablist"
                   aria-label="Filter symptoms by clinical system"
@@ -404,13 +423,20 @@ export function SymptomCheckerPage() {
                         aria-selected={active}
                         onClick={() => setActiveCategory(category)}
                         className={cn(
-                          'rounded-full border px-3 py-1.5 text-xs font-medium transition-all cursor-pointer',
+                          'relative rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
                           active
-                            ? 'border-[#7B9CFF]/60 bg-[#7B9CFF]/20 text-[#F4F7FC] shadow-[0_0_14px_rgba(123,156,255,0.25)]'
+                            ? 'border-[#7B9CFF]/60 text-[#F4F7FC]'
                             : 'border-[rgba(148,163,184,0.16)] bg-[#090D14]/80 text-[#9BA9BD] hover:border-[rgba(148,163,184,0.3)] hover:text-[#F4F7FC]',
                         )}
                       >
-                        {category}
+                        {active && (
+                          <motion.span
+                            layoutId="symptom-category-pill"
+                            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                            className="absolute inset-0 -z-10 rounded-full bg-[#7B9CFF]/20 shadow-[0_0_16px_rgba(123,156,255,0.25)]"
+                          />
+                        )}
+                        <span>{category}</span>
                       </button>
                     )
                   })}
@@ -461,7 +487,7 @@ export function SymptomCheckerPage() {
                           setActiveCategory('All')
                         }}
                       >
-                        Reset search & category
+                        Reset search &amp; category
                       </Button>
                     )}
                   </div>
@@ -478,7 +504,7 @@ export function SymptomCheckerPage() {
                           className={cn(
                             'flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-all cursor-pointer',
                             selected
-                              ? 'border-[#36D6C0]/60 bg-[#36D6C0]/12 text-[#F4F7FC] shadow-[0_0_16px_rgba(54,214,192,0.16)]'
+                              ? 'border-[#36D6C0]/60 bg-[#36D6C0]/14 text-[#F4F7FC] shadow-[0_0_18px_rgba(54,214,192,0.18)]'
                               : 'border-[rgba(148,163,184,0.14)] bg-[#090D14]/75 text-[#E2E8F0] hover:border-[#7B9CFF]/45 hover:bg-[#101722]',
                           )}
                         >
@@ -520,56 +546,96 @@ export function SymptomCheckerPage() {
                 )}
               </Card>
 
-              {/* Context Details Card */}
+              {/* Context Details with Effortless Pill Controls */}
               <Card surface="glass" padding="lg" className="space-y-5">
                 <div className="space-y-1">
                   <h2 className="font-display text-lg font-bold text-[#F4F7FC]">
-                    2. Context & Symptom Details
+                    2. Context &amp; Symptom Details
                   </h2>
                   <p className="text-xs leading-relaxed text-[#9BA9BD]">
                     <strong className="text-[#F4F7FC]">Model Input Transparency:</strong> Only
                     validated symptoms above feed the machine learning feature vector. Duration,
-                    severity, frequency, and notes inform independent safety guidance and your
-                    exported summary—and we never ask for age, sex, or clinical identity records.
+                    severity, frequency, and notes support safety screening and visit exports.
                   </p>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-3">
-                  <SelectField
-                    id="symptom-duration"
-                    label="Duration"
-                    value={duration}
-                    onChange={(e) => setDuration(e.target.value)}
-                  >
-                    <option value="< 24 hours">&lt; 24 hours</option>
-                    <option value="1-3 days">1–3 days</option>
-                    <option value="4-7 days">4–7 days</option>
-                    <option value="> 1 week">&gt; 1 week</option>
-                  </SelectField>
+                {/* Tactile Pill Selectors */}
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <span className="block text-xs font-semibold tracking-wider text-[#9BA9BD] uppercase">
+                      Duration
+                    </span>
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Symptom duration">
+                      {DURATION_OPTIONS.map((opt) => (
+                        <button
+                          key={opt}
+                          type="button"
+                          aria-pressed={duration === opt}
+                          onClick={() => setDuration(opt)}
+                          className={cn(
+                            'rounded-xl border px-3 py-2 text-xs font-medium transition-all cursor-pointer',
+                            duration === opt
+                              ? 'border-[#7B9CFF]/60 bg-[#7B9CFF]/18 text-[#F4F7FC]'
+                              : 'border-[rgba(148,163,184,0.16)] bg-[#090D14]/80 text-[#9BA9BD] hover:text-[#F4F7FC]',
+                          )}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
-                  <SelectField
-                    id="symptom-severity"
-                    label="Severity"
-                    value={severity}
-                    onChange={(e) =>
-                      setSeverity(e.target.value as 'mild' | 'moderate' | 'severe')
-                    }
-                  >
-                    <option value="mild">Mild</option>
-                    <option value="moderate">Moderate</option>
-                    <option value="severe">Severe</option>
-                  </SelectField>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <span className="block text-xs font-semibold tracking-wider text-[#9BA9BD] uppercase">
+                        Severity
+                      </span>
+                      <div className="grid grid-cols-3 gap-2" role="group" aria-label="Symptom severity">
+                        {SEVERITY_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            aria-pressed={severity === opt.value}
+                            onClick={() => setSeverity(opt.value)}
+                            className={cn(
+                              'rounded-xl border px-2.5 py-2 text-xs font-medium transition-all cursor-pointer',
+                              severity === opt.value
+                                ? opt.value === 'severe'
+                                  ? 'border-red-400/60 bg-red-500/20 text-red-200'
+                                  : 'border-[#36D6C0]/60 bg-[#36D6C0]/16 text-[#6DF0DD]'
+                                : 'border-[rgba(148,163,184,0.16)] bg-[#090D14]/80 text-[#9BA9BD] hover:text-[#F4F7FC]',
+                            )}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
 
-                  <SelectField
-                    id="symptom-frequency"
-                    label="Frequency"
-                    value={frequency}
-                    onChange={(e) => setFrequency(e.target.value)}
-                  >
-                    <option value="Intermittent">Intermittent</option>
-                    <option value="Persistent">Persistent</option>
-                    <option value="Worsening">Worsening</option>
-                  </SelectField>
+                    <div className="space-y-1.5">
+                      <span className="block text-xs font-semibold tracking-wider text-[#9BA9BD] uppercase">
+                        Pattern
+                      </span>
+                      <div className="grid grid-cols-3 gap-2" role="group" aria-label="Symptom pattern">
+                        {FREQUENCY_OPTIONS.map((opt) => (
+                          <button
+                            key={opt}
+                            type="button"
+                            aria-pressed={frequency === opt}
+                            onClick={() => setFrequency(opt)}
+                            className={cn(
+                              'rounded-xl border px-2 py-2 text-xs font-medium transition-all cursor-pointer truncate',
+                              frequency === opt
+                                ? 'border-[#7B9CFF]/60 bg-[#7B9CFF]/18 text-[#F4F7FC]'
+                                : 'border-[rgba(148,163,184,0.16)] bg-[#090D14]/80 text-[#9BA9BD] hover:text-[#F4F7FC]',
+                            )}
+                          >
+                            {opt}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 <TextareaField
@@ -588,7 +654,7 @@ export function SymptomCheckerPage() {
             {/* Right Sticky Diagnostic Vector Summary & Submission Panel */}
             <div className="lg:col-span-4">
               <div className="space-y-5 lg:sticky lg:top-24">
-                <Card surface="elevated" padding="lg" className="space-y-5">
+                <Card surface="elevated" interactive padding="lg" className="space-y-5">
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <p
@@ -606,7 +672,7 @@ export function SymptomCheckerPage() {
                     </div>
                     <CircularScoreRing
                       value={completenessScore}
-                      size={64}
+                      size={66}
                       strokeWidth={5}
                       accentColor={completenessScore >= 70 ? '#36D6C0' : '#7B9CFF'}
                       sublabel="READY"
@@ -708,7 +774,7 @@ export function SymptomCheckerPage() {
 
                 <Card surface="sand" padding="md" className="space-y-2">
                   <p className="font-display text-xs font-bold tracking-wider text-amber-300 uppercase">
-                    Safety & Clinical Limitations
+                    Safety &amp; Clinical Limitations
                   </p>
                   <p className="text-xs leading-relaxed text-[#E2E8F0]">
                     MediCare uses supervised machine learning models trained on public symptom

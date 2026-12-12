@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { Database, Settings, Shield, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -75,25 +75,27 @@ export function SettingsPage() {
 
   return (
     <PageTransition>
-      <div className="py-10 sm:py-14">
-        <Container className="space-y-8">
-          <div className="clinical-glass space-y-2 rounded-3xl p-6 sm:p-8">
-            <Badge variant="cobalt" icon={<Settings className="h-3.5 w-3.5" />}>
-              Privacy & Localization
-            </Badge>
-            <h1 className="font-display text-3xl font-bold text-[#F4F7FC]">
-              Privacy & Platform Settings
-            </h1>
-            <p className="text-sm text-[#9BA9BD]">
-              Control emergency localization and manage or delete any stored symptom records.
-            </p>
-          </div>
+      <div className="border-b border-[rgba(148,163,184,0.14)] bg-[#060910] py-10 sm:py-12">
+        <Container className="space-y-2">
+          <Badge variant="cobalt" icon={<Settings className="h-3.5 w-3.5" />}>
+            Privacy &amp; Localization
+          </Badge>
+          <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl">
+            Privacy &amp; Platform Settings
+          </h1>
+          <p className="text-sm text-[#9BA9BD]">
+            Control emergency localization and manage or delete any stored symptom records.
+          </p>
+        </Container>
+      </div>
 
+      <div className="py-10 sm:py-12">
+        <Container className="space-y-8">
           {notice && <StatusBanner tone="positive" title="Updated" description={notice} />}
           {error && <StatusBanner tone="urgent" title="Action Failed" description={error} />}
 
           <div className="grid gap-6 lg:grid-cols-12">
-            {/* Section Navigation */}
+            {/* Section Navigation with Animated Pill */}
             <aside className="lg:col-span-4">
               <Card surface="glass" padding="sm" className="space-y-1.5">
                 {sections.map((sec) => {
@@ -105,12 +107,19 @@ export function SettingsPage() {
                       type="button"
                       onClick={() => setActiveTab(sec.id)}
                       className={cn(
-                        'flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium transition-all cursor-pointer',
+                        'relative flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium transition-colors cursor-pointer',
                         active
-                          ? 'border border-[#7B9CFF]/45 bg-[#7B9CFF]/15 text-[#F4F7FC]'
+                          ? 'text-[#F4F7FC]'
                           : 'text-[#9BA9BD] hover:bg-white/[0.04] hover:text-[#F4F7FC]',
                       )}
                     >
+                      {active && (
+                        <motion.span
+                          layoutId="settings-tab-pill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 -z-10 rounded-xl border border-[#7B9CFF]/45 bg-[#7B9CFF]/15"
+                        />
+                      )}
                       <Icon className={cn('h-4 w-4', active ? 'text-[#36D6C0]' : 'text-[#64748B]')} />
                       <span>{sec.label}</span>
                     </button>
@@ -122,7 +131,7 @@ export function SettingsPage() {
             {/* Active Panels */}
             <div className="space-y-6 lg:col-span-8">
               {activeTab === 'localization' && (
-                <Card surface="glass" padding="lg" className="space-y-5">
+                <Card surface="glass" interactive padding="lg" className="space-y-5">
                   <div className="flex items-center gap-2 text-[#F4F7FC]">
                     <Shield className="h-5 w-5 text-[#36D6C0]" aria-hidden="true" />
                     <h2 className="font-display text-lg font-bold">
@@ -145,9 +154,9 @@ export function SettingsPage() {
                   </SelectField>
 
                   <div className="rounded-xl border border-[rgba(148,163,184,0.14)] bg-[#090D14]/80 p-4 text-xs">
-                    <p className="font-semibold text-[#F4F7FC]">Interface & Accessibility State</p>
+                    <p className="font-semibold text-[#F4F7FC]">Interface &amp; Accessibility State</p>
                     <p className="mt-1 text-[#9BA9BD]">
-                      Active theme: <span className="text-[#36D6C0]">Obsidian Clinical Dark</span> •
+                      Active theme: <span className="text-[#36D6C0]">Obsidian Biotech Dark</span> •
                       Reduced Motion Preference:{' '}
                       <span className="text-[#7B9CFF]">
                         {prefersReducedMotion ? 'Enabled (OS)' : 'Standard Animations'}
@@ -158,9 +167,9 @@ export function SettingsPage() {
               )}
 
               {activeTab === 'privacy' && (
-                <Card surface="glass" padding="lg" className="space-y-4">
+                <Card surface="glass" interactive padding="lg" className="space-y-4">
                   <h2 className="font-display text-lg font-bold text-[#F4F7FC]">
-                    Data & History Controls
+                    Data &amp; History Controls
                   </h2>
                   <p className="text-sm text-[#9BA9BD]">
                     Clear stored analysis summaries from this browser{user ? ' and your account history' : ''}.
@@ -176,7 +185,7 @@ export function SettingsPage() {
               )}
 
               {activeTab === 'account' && (
-                <Card surface="glass" padding="lg" className="space-y-4">
+                <Card surface="glass" interactive padding="lg" className="space-y-4">
                   <h2 className="font-display text-lg font-bold text-[#F4F7FC]">
                     Session &amp; Account Deletion Controls
                   </h2>

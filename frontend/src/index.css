@@ -50,30 +50,73 @@
 /* Primary Frosted Clinical Glass Surface */
 .obsidian-glass,
 .clinical-glass {
-  background: rgba(20, 30, 44, 0.65);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  background: rgba(16, 23, 34, 0.58);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(148, 163, 184, 0.15);
   box-shadow:
-    0 12px 40px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(244, 247, 252, 0.05);
+    0 12px 42px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(244, 247, 252, 0.06);
 }
 
 .clinical-glass-strong {
-  background: rgba(16, 23, 34, 0.85);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(12, 18, 28, 0.82);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(148, 163, 184, 0.2);
   box-shadow:
-    0 20px 52px rgba(0, 0, 0, 0.65),
-    0 0 36px rgba(69, 107, 255, 0.08);
+    0 24px 56px rgba(0, 0, 0, 0.68),
+    0 0 42px rgba(69, 107, 255, 0.1),
+    inset 0 1px 0 rgba(244, 247, 252, 0.08);
+}
+
+/* Pointer-tracking spotlight hover surface */
+.spotlight-surface {
+  position: relative;
+}
+
+.spotlight-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(123, 156, 255, 0.13),
+    rgba(54, 214, 192, 0.05) 38%,
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.spotlight-surface:hover::before {
+  opacity: 1;
+}
+
+/* Seamless Dark-Studio Image Blending Masks */
+.masked-biophotonic {
+  -webkit-mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000 45%, rgba(0, 0, 0, 0.35) 75%, transparent 100%);
+  mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000 45%, rgba(0, 0, 0, 0.35) 75%, transparent 100%);
+}
+
+.masked-fade-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, rgba(0, 0, 0, 0.45) 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, rgba(0, 0, 0, 0.45) 82%, transparent 100%);
+}
+
+.masked-fade-right {
+  -webkit-mask-image: linear-gradient(to right, #000 50%, rgba(0, 0, 0, 0.5) 80%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 50%, rgba(0, 0, 0, 0.5) 80%, transparent 100%);
 }
 
 /* Subtle Holographic Diagnostic Grid */
 .clinical-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(123, 156, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(123, 156, 255, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(123, 156, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(123, 156, 255, 0.04) 1px, transparent 1px);
   background-size: 56px 56px;
 }
 
@@ -89,10 +132,12 @@
   inset: 0;
   width: 45%;
   transform: translateX(-160%) skewX(-18deg);
-  background: linear-gradient(90deg,
-      transparent,
-      rgba(255, 255, 255, 0.35),
-      transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
   transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
@@ -103,27 +148,25 @@
 
 /* Subtle Anatomical / Holographic Scan Beam */
 @keyframes scanBeam {
-
   0%,
   100% {
     transform: translateY(0%);
-    opacity: 0.25;
+    opacity: 0.28;
   }
-
   50% {
     transform: translateY(100%);
-    opacity: 0.75;
+    opacity: 0.8;
   }
 }
 
 .animate-scan-beam {
-  animation: scanBeam 5.5s ease-in-out infinite;
+  animation: scanBeam 5.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .animate-scan-beam,
-  .btn-light-sweep::after {
+  .btn-light-sweep::after,
+  .spotlight-surface::before {
     animation: none;
     transition: none;
   }

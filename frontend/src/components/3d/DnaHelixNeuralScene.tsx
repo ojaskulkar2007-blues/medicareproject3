@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { useReducedMotion } from 'framer-motion'
+import { createClinicalStudioEnv } from '@/components/3d/StudioEnvironment'
+import cellularMicroImg from '@/assets/images/category-cellular-micro.webp'
 
 interface DnaHelixNeuralSceneProps {
   className?: string
@@ -14,37 +16,6 @@ function hasWebGL(): boolean {
   } catch {
     return false
   }
-}
-
-function StaticHelixFallback() {
-  return (
-    <div
-      className="pointer-events-none relative flex h-full w-full items-center justify-center overflow-hidden"
-      aria-label="Static DNA molecular helix fallback visualization"
-    >
-      <div className="relative flex h-64 w-64 items-center justify-center">
-        <div className="absolute inset-0 rounded-full border border-[#7B9CFF]/25" />
-        <div className="absolute inset-6 rounded-full border border-dashed border-[#36D6C0]/30" />
-        <svg viewBox="0 0 120 180" className="h-52 w-36 opacity-85" fill="none" aria-hidden="true">
-          <path
-            d="M30 15C90 45 90 75 30 105C-10 125 90 150 90 170"
-            stroke="#7B9CFF"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-          <path
-            d="M90 15C30 45 30 75 90 105C130 125 30 150 30 170"
-            stroke="#36D6C0"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-          {[32, 60, 88, 118, 146].map((y) => (
-            <line key={y} x1="34" y1={y} x2="86" y2={y} stroke="#9BA9BD" strokeOpacity="0.45" strokeWidth="1.6" />
-          ))}
-        </svg>
-      </div>
-    </div>
-  )
 }
 
 export function DnaHelixNeuralScene({ className = '', compact = false }: DnaHelixNeuralSceneProps) {
@@ -78,56 +49,82 @@ export function DnaHelixNeuralScene({ className = '', compact = false }: DnaHeli
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2))
     renderer.setSize(w, h, false)
     renderer.setClearColor(0x000000, 0)
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.2
 
     const scene = new THREE.Scene()
-    const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 60)
-    camera.position.set(0, 0, compact ? 6.6 : 6.0)
+    const studioEnv = createClinicalStudioEnv(renderer)
+    scene.environment = studioEnv.envMap
 
-    const disposables: Array<{ dispose: () => void }> = []
+    const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 60)
+    camera.position.set(0, 0, compact ? 6.4 : 5.7)
 
-    // Lighting
-    const ambient = new THREE.AmbientLight('#9BA9BD', 0.6)
-    const keyLight = new THREE.DirectionalLight('#7B9CFF', 1.65)
+    const disposables: Array<{ dispose: () => void }> = [studioEnv]
+
+    // Studio Lighting Rig
+    const ambient = new THREE.AmbientLight('#9BA9BD', 0.45)
+    const keyLight = new THREE.DirectionalLight('#7B9CFF', 1.8)
     keyLight.position.set(4, 5, 5)
-    const tealLight = new THREE.PointLight('#36D6C0', 2.4, 15)
-    tealLight.position.set(-3, -2, 3.5)
-    const blueGlowLight = new THREE.PointLight('#456BFF', 2.0, 15)
-    blueGlowLight.position.set(3, 2, -2)
-    scene.add(ambient, keyLight, tealLight, blueGlowLight)
+    const tealLight = new THREE.PointLight('#36D6C0', 2.8, 16)
+    tealLight.position.set(-3, -2, 3.8)
+    const rimLight = new THREE.PointLight('#456BFF', 2.2, 16)
+    rimLight.position.set(3.5, 2.5, -2.5)
+    scene.add(ambient, keyLight, tealLight, rimLight)
 
     const helixGroup = new THREE.Group()
     helixGroup.rotation.z = 0.24
     scene.add(helixGroup)
 
-    // DNA double helix spheres + base pair bridges
+    // Physically based translucent borosilicate nodes + glowing base-pair conduits
     const strandCount = compact ? 18 : 26
     const heightSpan = compact ? 4.2 : 5.2
-    const helixRadius = 0.95
+    const helixRadius = 0.96
 
-    const nodeGeo = new THREE.SphereGeometry(0.082, 16, 16)
-    const rungGeo = new THREE.CylinderGeometry(0.018, 0.018, 1, 8)
-    disposables.push(nodeGeo, rungGeo)
+    const nodeGeo = new THREE.SphereGeometry(0.088, 20, 20)
+    const haloGeo = new THREE.SphereGeometry(0.14, 16, 16)
+    const rungGeo = new THREE.CylinderGeometry(0.017, 0.017, 1, 10)
+    disposables.push(nodeGeo, haloGeo, rungGeo)
 
-    const strandAMat = new THREE.MeshStandardMaterial({
+    const strandAMat = new THREE.MeshPhysicalMaterial({
       color: '#7B9CFF',
       emissive: '#456BFF',
-      emissiveIntensity: 0.6,
-      roughness: 0.2,
-      metalness: 0.3,
+      emissiveIntensity: 0.75,
+      roughness: 0.12,
+      metalness: 0.15,
+      clearcoat: 1,
+      clearcoatRoughness: 0.08,
+      envMapIntensity: 1.5,
     })
-    const strandBMat = new THREE.MeshStandardMaterial({
+    const strandBMat = new THREE.MeshPhysicalMaterial({
       color: '#36D6C0',
       emissive: '#21A89A',
-      emissiveIntensity: 0.55,
-      roughness: 0.2,
-      metalness: 0.3,
+      emissiveIntensity: 0.72,
+      roughness: 0.12,
+      metalness: 0.15,
+      clearcoat: 1,
+      clearcoatRoughness: 0.08,
+      envMapIntensity: 1.5,
     })
-    const rungMat = new THREE.MeshBasicMaterial({
-      color: '#9BA9BD',
+    const glassHaloMat = new THREE.MeshPhysicalMaterial({
+      color: '#B8C9E8',
+      transmission: 0.75,
+      opacity: 0.42,
       transparent: true,
-      opacity: 0.34,
+      roughness: 0.08,
+      ior: 1.48,
+      thickness: 0.4,
+      depthWrite: false,
     })
-    disposables.push(strandAMat, strandBMat, rungMat)
+    const rungMat = new THREE.MeshStandardMaterial({
+      color: '#9BA9BD',
+      emissive: '#456BFF',
+      emissiveIntensity: 0.22,
+      metalness: 0.7,
+      roughness: 0.25,
+      transparent: true,
+      opacity: 0.55,
+    })
+    disposables.push(strandAMat, strandBMat, glassHaloMat, rungMat)
 
     const curvePointsA: THREE.Vector3[] = []
     const curvePointsB: THREE.Vector3[] = []
@@ -150,6 +147,12 @@ export function DnaHelixNeuralScene({ className = '', compact = false }: DnaHeli
       nodeA.position.copy(pA)
       const nodeB = new THREE.Mesh(nodeGeo, strandBMat)
       nodeB.position.copy(pB)
+
+      if (i % 3 === 0) {
+        const halo = new THREE.Mesh(haloGeo, glassHaloMat)
+        halo.position.copy(pA)
+        helixGroup.add(halo)
+      }
       helixGroup.add(nodeA, nodeB)
 
       if (i % 2 === 0) {
@@ -166,57 +169,61 @@ export function DnaHelixNeuralScene({ className = '', compact = false }: DnaHeli
       }
     }
 
-    const tubeAGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curvePointsA), 48, 0.024, 8, false)
-    const tubeBGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curvePointsB), 48, 0.024, 8, false)
-    const tubeMat = new THREE.MeshBasicMaterial({
-      color: '#7B9CFF',
-      transparent: true,
-      opacity: 0.42,
-    })
-    helixGroup.add(new THREE.Mesh(tubeAGeo, tubeMat), new THREE.Mesh(tubeBGeo, tubeMat))
-    disposables.push(tubeAGeo, tubeBGeo, tubeMat)
+    const curveA = new THREE.CatmullRomCurve3(curvePointsA)
+    const curveB = new THREE.CatmullRomCurve3(curvePointsB)
 
-    // Outer diagnostic ring
-    const ringGeo = new THREE.TorusGeometry(2.15, 0.012, 12, 96)
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: '#36D6C0',
+    const tubeAGeo = new THREE.TubeGeometry(curveA, 56, 0.028, 10, false)
+    const tubeBGeo = new THREE.TubeGeometry(curveB, 56, 0.028, 10, false)
+    const tubeGlassMat = new THREE.MeshPhysicalMaterial({
+      color: '#7B9CFF',
+      emissive: '#36D6C0',
+      emissiveIntensity: 0.25,
+      roughness: 0.14,
+      metalness: 0.25,
+      clearcoat: 1,
       transparent: true,
-      opacity: 0.25,
+      opacity: 0.65,
+    })
+    helixGroup.add(new THREE.Mesh(tubeAGeo, tubeGlassMat), new THREE.Mesh(tubeBGeo, tubeGlassMat))
+    disposables.push(tubeAGeo, tubeBGeo, tubeGlassMat)
+
+    // Luminous Signal Pulses streaming smoothly up both DNA strands
+    const pulseGeo = new THREE.SphereGeometry(0.058, 12, 12)
+    const pulseMat = new THREE.MeshBasicMaterial({ color: '#FFFFFF' })
+    const pulsesA = Array.from({ length: 4 }, (_, idx) => {
+      const m = new THREE.Mesh(pulseGeo, pulseMat)
+      helixGroup.add(m)
+      return { mesh: m, offset: idx / 4 }
+    })
+    const pulsesB = Array.from({ length: 4 }, (_, idx) => {
+      const m = new THREE.Mesh(pulseGeo, pulseMat)
+      helixGroup.add(m)
+      return { mesh: m, offset: idx / 4 + 0.12 }
+    })
+    disposables.push(pulseGeo, pulseMat)
+
+    // Metallic Orbital Diagnostic Rings
+    const ringGeo = new THREE.TorusGeometry(2.1, 0.015, 16, 112)
+    const ringMat = new THREE.MeshStandardMaterial({
+      color: '#36D6C0',
+      emissive: '#36D6C0',
+      emissiveIntensity: 0.45,
+      metalness: 0.85,
+      roughness: 0.18,
+      transparent: true,
+      opacity: 0.5,
     })
     const orbitRing = new THREE.Mesh(ringGeo, ringMat)
     orbitRing.rotation.x = Math.PI * 0.38
     scene.add(orbitRing)
     disposables.push(ringGeo, ringMat)
 
-    // Floating clinical data particles
-    const particleCount = isMobile ? 45 : 85
-    const pPositions = new Float32Array(particleCount * 3)
-    for (let i = 0; i < particleCount; i++) {
-      const seed = (i * 1103515245 + 12345) % 2147483647
-      pPositions[i * 3] = ((seed % 1000) / 1000 - 0.5) * 6.5
-      pPositions[i * 3 + 1] = (((seed * 3) % 1000) / 1000 - 0.5) * 6.0
-      pPositions[i * 3 + 2] = (((seed * 7) % 1000) / 1000 - 0.5) * 4.5
-    }
-    const pGeo = new THREE.BufferGeometry()
-    pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3))
-    const pMat = new THREE.PointsMaterial({
-      color: '#7B9CFF',
-      size: 0.045,
-      transparent: true,
-      opacity: 0.65,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    })
-    const particles = new THREE.Points(pGeo, pMat)
-    scene.add(particles)
-    disposables.push(pGeo, pMat)
-
     let pointerX = 0
     let pointerY = 0
     const onPointerMove = (e: PointerEvent) => {
       const rect = container.getBoundingClientRect()
       if (!rect.width || !rect.height) return
-      pointerX = ((e.clientX - rect.left) / rect.width - 0.5) * 0.45
+      pointerX = ((e.clientX - rect.left) / rect.width - 0.5) * 0.5
       pointerY = ((e.clientY - rect.top) / rect.height - 0.5) * 0.35
     }
     container.addEventListener('pointermove', onPointerMove, { passive: true })
@@ -253,12 +260,22 @@ export function DnaHelixNeuralScene({ className = '', compact = false }: DnaHeli
       rafId = null
       if (disposed) return
 
-      const t = prefersReducedMotion ? 0 : (now - start) * 0.001
+      const t = prefersReducedMotion ? 0 : Math.max(0, (now - start) * 0.001)
       if (visible && !document.hidden) {
-        helixGroup.rotation.y = t * 0.38 + pointerX
+        helixGroup.rotation.y = t * 0.36 + pointerX
         helixGroup.rotation.x = Math.sin(t * 0.45) * 0.08 + pointerY
-        orbitRing.rotation.z = t * 0.16
-        particles.rotation.y = -t * 0.05
+        orbitRing.rotation.z = t * 0.18
+
+        for (const p of pulsesA) {
+          const u = Math.min(0.9999, Math.max(0.0001, ((t * 0.28 + p.offset) % 1 + 1) % 1))
+          p.mesh.position.copy(curveA.getPointAt(u))
+        }
+        for (const p of pulsesB) {
+          const rawU = 1 - (((t * 0.28 + p.offset) % 1 + 1) % 1)
+          const u = Math.min(0.9999, Math.max(0.0001, rawU))
+          p.mesh.position.copy(curveB.getPointAt(u))
+        }
+
         renderer.render(scene, camera)
       }
       if (!prefersReducedMotion) {
@@ -283,11 +300,27 @@ export function DnaHelixNeuralScene({ className = '', compact = false }: DnaHeli
   }, [compact, prefersReducedMotion, webglUnsupported])
 
   return (
-    <div ref={containerRef} className={`relative h-full w-full ${className}`}>
+    <div ref={containerRef} className={`relative h-full w-full overflow-hidden ${className}`}>
+      {/* Layered Nano Banana cellular render providing rich organic biophotonic depth */}
+      <img
+        src={cellularMicroImg}
+        alt=""
+        aria-hidden="true"
+        className="masked-biophotonic pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-screen"
+      />
       {webglUnsupported ? (
-        <StaticHelixFallback />
+        <div
+          className="relative z-10 flex h-full w-full items-center justify-center"
+          aria-label="Static molecular cellular intelligence visualization"
+        >
+          <img
+            src={cellularMicroImg}
+            alt="Molecular cellular research visualization"
+            className="masked-biophotonic h-4/5 w-4/5 object-contain opacity-90"
+          />
+        </div>
       ) : (
-        <canvas ref={canvasRef} className="block h-full w-full" aria-hidden="true" />
+        <canvas ref={canvasRef} className="relative z-10 block h-full w-full" aria-hidden="true" />
       )}
     </div>
   )

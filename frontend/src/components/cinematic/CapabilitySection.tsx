@@ -2,6 +2,10 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowRight, BookOpen, BrainCircuit, ShieldCheck } from 'lucide-react'
 import { CLINICAL_EASE } from '@/animations/motion'
+import { SpotlightCard } from '@/components/vfx/SpotlightCard'
+import neuroImg from '@/assets/images/category-neuro.webp'
+import microImg from '@/assets/images/category-cellular-micro.webp'
+import cardioImg from '@/assets/images/category-cardio-resp.webp'
 
 const CAPABILITIES = [
   {
@@ -9,6 +13,8 @@ const CAPABILITIES = [
     title: 'INTELLIGENT SYMPTOM ANALYSIS',
     icon: BrainCircuit,
     accentColor: '#7B9CFF',
+    image: neuroImg,
+    imageAlt: 'Biophotonic neural synapse connections representing multi-symptom analysis',
     description:
       'Organize your symptoms and explore machine-learning-generated possibilities based on verified vocabulary features.',
     to: '/symptom-checker',
@@ -19,6 +25,8 @@ const CAPABILITIES = [
     title: 'UNDERSTANDABLE HEALTH INFORMATION',
     icon: BookOpen,
     accentColor: '#36D6C0',
+    image: microImg,
+    imageAlt: 'Microscopic borosilicate biological cellular structures representing curated medical knowledge',
     description:
       'Explore structured educational summaries on diseases, symptoms, risk factors, and established public health sources.',
     to: '/diseases',
@@ -29,6 +37,8 @@ const CAPABILITIES = [
     title: 'RESPONSIBLE HEALTH GUIDANCE',
     icon: ShieldCheck,
     accentColor: '#9BA9BD',
+    image: cardioImg,
+    imageAlt: 'Sculptural translucent pulmonary and cardiac core representing clinical safety guardrails',
     description:
       'Access independent urgent warning screening and transparent limitations that keep clinicians at the center of care.',
     to: '/insights',
@@ -63,9 +73,11 @@ export function CapabilitySection() {
           </p>
 
           <h2 className="hero-editorial-title font-semibold text-[#F4F7FC]">
-            Insight That Helps You
+            Insight That Helps You{' '}
             <br />
-            Make More Informed Decisions.
+            Make More Informed{' '}
+            <br />
+            Decisions.
           </h2>
 
           <p className="max-w-2xl text-[15px] leading-relaxed text-[#9BA9BD] sm:text-[17px]">
@@ -97,62 +109,71 @@ export function CapabilitySection() {
           {CAPABILITIES.map((card, idx) => {
             const Icon = card.icon
             return (
-              <motion.article
+              <motion.div
                 key={card.title}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.5, delay: idx * 0.08, ease: CLINICAL_EASE }}
-                className="group clinical-glass relative flex h-full flex-col justify-between overflow-hidden rounded-3xl p-7 transition-all duration-300 hover:-translate-y-1 hover:border-[#7B9CFF]/45"
+                className="h-full"
               >
-                <div
-                  className="pointer-events-none absolute -top-24 -right-24 h-48 w-48 rounded-full opacity-0 blur-[70px] transition-opacity duration-500 group-hover:opacity-100"
-                  style={{ backgroundColor: `${card.accentColor}26` }}
-                  aria-hidden="true"
-                />
-
-                <div>
-                  <div className="flex items-center justify-between gap-4">
-                    <span
-                      className="text-[11px] tracking-[0.18em] text-[#9BA9BD] uppercase"
-                      style={{ fontFamily: 'var(--font-mono-tech)' }}
-                    >
-                      {card.code}
-                    </span>
-                    <div
-                      className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[rgba(148,163,184,0.18)] bg-[#090D14]/80 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3"
-                      style={{ color: card.accentColor }}
-                    >
-                      <Icon className="h-5 w-5" aria-hidden="true" />
+                <SpotlightCard className="group flex h-full flex-col overflow-hidden p-0">
+                  {/* Top Dark-Studio Nano Banana Art Plate smoothly faded into card */}
+                  <div className="relative h-44 w-full overflow-hidden bg-[#05070B]">
+                    <img
+                      src={card.image}
+                      alt={card.imageAlt}
+                      width={1344}
+                      height={756}
+                      loading="lazy"
+                      className="masked-fade-bottom h-full w-full object-cover opacity-80 transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#101722]/90 to-transparent" />
+                    <div className="absolute top-4 left-5 right-5 flex items-center justify-between">
+                      <span
+                        className="rounded-full border border-[rgba(148,163,184,0.22)] bg-[#05070B]/80 px-2.5 py-1 text-[10px] tracking-[0.18em] text-[#F4F7FC] uppercase backdrop-blur-md"
+                        style={{ fontFamily: 'var(--font-mono-tech)' }}
+                      >
+                        {card.code}
+                      </span>
+                      <div
+                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(148,163,184,0.24)] bg-[#05070B]/80 backdrop-blur-md transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3"
+                        style={{ color: card.accentColor }}
+                      >
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </div>
                     </div>
                   </div>
 
-                  <h3 className="mt-6 font-display text-lg font-semibold tracking-tight text-[#F4F7FC]">
-                    {card.title}
-                  </h3>
+                  <div className="flex flex-1 flex-col justify-between p-6 pt-3">
+                    <div>
+                      <h3 className="font-display text-lg font-semibold tracking-tight text-[#F4F7FC]">
+                        {card.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-relaxed text-[#9BA9BD]">
+                        {card.description}
+                      </p>
+                    </div>
 
-                  <p className="mt-3 text-sm leading-relaxed text-[#9BA9BD]">
-                    {card.description}
-                  </p>
-                </div>
-
-                <div className="mt-8 border-t border-[rgba(148,163,184,0.14)] pt-5">
-                  <Link
-                    to={card.to}
-                    className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase transition-colors hover:brightness-125"
-                    style={{
-                      color: card.accentColor,
-                      fontFamily: 'var(--font-mono-tech)',
-                    }}
-                  >
-                    <span>{card.linkLabel}</span>
-                    <ArrowRight
-                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </div>
-              </motion.article>
+                    <div className="mt-7 border-t border-[rgba(148,163,184,0.14)] pt-4">
+                      <Link
+                        to={card.to}
+                        className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase transition-colors hover:brightness-125"
+                        style={{
+                          color: card.accentColor,
+                          fontFamily: 'var(--font-mono-tech)',
+                        }}
+                      >
+                        <span>{card.linkLabel}</span>
+                        <ArrowRight
+                          className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </div>
+                  </div>
+                </SpotlightCard>
+              </motion.div>
             )
           })}
         </div>

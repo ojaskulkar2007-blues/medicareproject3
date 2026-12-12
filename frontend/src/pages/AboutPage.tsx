@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, BrainCircuit, Database, Lock, ShieldAlert } from 'lucide-react'
-import clinicalConsultImg from '@/assets/images/clinical-consultation.webp'
-import medicalLabImg from '@/assets/images/medical-laboratory.webp'
+import clinicalDarkImg from '@/assets/images/about-clinical-dark.webp'
+import labDarkImg from '@/assets/images/about-diagnostics-lab.webp'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -11,12 +11,13 @@ import { PageTransition } from '@/components/ui/MotionPrimitives'
 export function AboutPage() {
   return (
     <PageTransition>
-      <div className="py-10 sm:py-14">
-        <Container className="space-y-12">
-          <div className="clinical-glass grid items-center gap-8 rounded-3xl p-6 sm:p-10 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-7">
+      {/* Editorial Asymmetric Hero Band */}
+      <div className="relative overflow-hidden border-b border-[rgba(148,163,184,0.14)] bg-[#060910] py-12 sm:py-16">
+        <Container>
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="space-y-4 lg:col-span-6">
               <Badge variant="cobalt">About MediCare</Badge>
-              <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl">
+              <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl lg:text-5xl">
                 Transparent Clinical Intelligence, Designed for Public Health Literacy
               </h1>
               <p className="text-base leading-relaxed text-[#9BA9BD]">
@@ -36,24 +37,30 @@ export function AboutPage() {
                 </Link>
               </div>
             </div>
-            <div className="lg:col-span-5">
-              <div className="overflow-hidden rounded-2xl border border-[rgba(148,163,184,0.2)] shadow-[0_20px_50px_rgba(0,0,0,0.65)]">
+
+            <div className="lg:col-span-6">
+              <div className="relative overflow-hidden rounded-3xl border border-[rgba(148,163,184,0.2)] bg-[#05070B] shadow-[0_24px_60px_rgba(0,0,0,0.72)]">
                 <img
-                  src={clinicalConsultImg}
-                  alt="Physician and patient having an informed conversation in a clinical setting"
+                  src={clinicalDarkImg}
+                  alt="Modern dark-lit clinical consultation room showing abstract medical scan review"
                   width={1344}
                   height={756}
-                  className="aspect-video w-full object-cover brightness-95"
+                  className="aspect-video w-full object-cover"
                 />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05070B]/75 via-transparent to-transparent" />
               </div>
             </div>
           </div>
+        </Container>
+      </div>
 
+      <div className="py-12 sm:py-16">
+        <Container className="space-y-12">
           <div className="grid gap-6 md:grid-cols-2">
             <Card surface="glass" padding="lg" interactive className="space-y-3">
               <Database className="h-6 w-6 text-[#7B9CFF]" aria-hidden="true" />
               <h2 className="font-display text-xl font-bold text-[#F4F7FC]">
-                Dataset Provenance & Audit Discipline
+                Dataset Provenance &amp; Audit Discipline
               </h2>
               <p className="text-sm leading-relaxed text-[#9BA9BD]">
                 The supervised ML pipeline is trained on the publicly available Mendeley Data{' '}
@@ -94,7 +101,7 @@ export function AboutPage() {
             <Card surface="glass" padding="lg" interactive className="space-y-3">
               <Lock className="h-6 w-6 text-[#7B9CFF]" aria-hidden="true" />
               <h2 className="font-display text-xl font-bold text-[#F4F7FC]">
-                Privacy & Minimalism
+                Privacy &amp; Minimalism
               </h2>
               <p className="text-sm leading-relaxed text-[#9BA9BD]">
                 Core symptom analysis requires zero login or personal demographics. Optional
@@ -104,14 +111,15 @@ export function AboutPage() {
             </Card>
           </div>
 
-          <div className="clinical-glass grid items-center gap-6 rounded-3xl p-6 sm:p-8 lg:grid-cols-12">
+          <div className="clinical-glass grid items-center gap-8 rounded-3xl p-6 sm:p-8 lg:grid-cols-12">
             <div className="overflow-hidden rounded-2xl border border-[rgba(148,163,184,0.18)] lg:col-span-5">
               <img
-                src={medicalLabImg}
-                alt="Modern clinical research environment analyzing diagnostic workflows"
+                src={labDarkImg}
+                alt="Dark architectural biomedical research laboratory instrumentation"
                 width={1344}
                 height={756}
-                className="aspect-video w-full object-cover brightness-95"
+                loading="lazy"
+                className="aspect-video w-full object-cover"
               />
             </div>
             <div className="space-y-3 lg:col-span-7">

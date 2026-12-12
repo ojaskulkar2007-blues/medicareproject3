@@ -29,21 +29,23 @@ export function DesignSystemPage() {
 
   return (
     <PageTransition>
+      <div className="border-b border-[rgba(148,163,184,0.14)] bg-[#060910] py-12 sm:py-16">
+        <Container className="space-y-4">
+          <Badge variant="teal" icon={<Sparkles className="h-3.5 w-3.5" />}>
+            MediCare Design Language v2.0
+          </Badge>
+          <h1 className="font-display text-4xl font-bold text-[#F4F7FC] sm:text-5xl">
+            Cinematic Medical AI Design System
+          </h1>
+          <p className="max-w-2xl text-base leading-relaxed text-[#9BA9BD]">
+            Obsidian dark clinical aesthetics uniting Space Grotesk &amp; Cormorant Garamond
+            typography, physically based WebGL visuals, and high-contrast safety primitives.
+          </p>
+        </Container>
+      </div>
+
       <div className="py-12 sm:py-16">
         <Container className="space-y-14">
-          <div className="clinical-glass space-y-4 rounded-3xl p-6 sm:p-8">
-            <Badge variant="teal" icon={<Sparkles className="h-3.5 w-3.5" />}>
-              MediCare Design Language v2.0
-            </Badge>
-            <h1 className="font-display text-4xl font-bold text-[#F4F7FC] sm:text-5xl">
-              Cinematic Medical AI Design System
-            </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-[#9BA9BD]">
-              Obsidian dark clinical aesthetics uniting Space Grotesk &amp; Cormorant Garamond
-              typography, WebGL diagnostic visuals, and high-contrast safety primitives.
-            </p>
-          </div>
-
           <RevealSection className="space-y-4">
             <h2 className="font-display text-2xl font-bold text-[#F4F7FC]">Colour Palette</h2>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -61,7 +63,7 @@ export function DesignSystemPage() {
           </RevealSection>
 
           <RevealSection className="grid gap-8 lg:grid-cols-2">
-            <Card surface="glass" padding="lg" className="space-y-6">
+            <Card surface="glass" interactive padding="lg" className="space-y-6">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-xl font-bold text-[#F4F7FC]">
                   Interactive Controls &amp; Badges

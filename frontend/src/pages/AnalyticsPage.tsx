@@ -10,6 +10,7 @@ import {
   YAxis,
 } from 'recharts'
 import { BarChart3, CheckCircle2, Cpu, Database, RotateCcw } from 'lucide-react'
+import { AnimatedCounter } from '@/components/ui/AnimatedCounter'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -19,6 +20,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { StatusBanner } from '@/components/ui/StatusBanner'
 import { api, ApiError } from '@/services/api'
 import type { AnalyticsPayload } from '@/types'
+import labDarkImg from '@/assets/images/about-diagnostics-lab.webp'
 
 function formatPct(value: number | null | undefined): string {
   if (value === null || value === undefined) return '—'
@@ -83,13 +85,22 @@ export function AnalyticsPage() {
 
   return (
     <PageTransition>
-      <div className="py-10 sm:py-14">
-        <Container className="space-y-8">
-          <div className="clinical-glass max-w-4xl space-y-3 rounded-3xl p-6 sm:p-8">
+      {/* Atmospheric Dark Telemetry Header */}
+      <div className="relative overflow-hidden border-b border-[rgba(148,163,184,0.14)] bg-[#060910] py-10 sm:py-14">
+        <img
+          src={labDarkImg}
+          alt=""
+          aria-hidden="true"
+          className="masked-fade-right pointer-events-none absolute inset-y-0 right-0 hidden h-full w-1/2 object-cover opacity-30 lg:block"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#060910] via-[#060910]/90 to-transparent" />
+
+        <Container className="relative z-10">
+          <div className="max-w-3xl space-y-3">
             <Badge variant="cobalt" icon={<BarChart3 className="h-3.5 w-3.5" />}>
               Held-Out Test Evaluation Only
             </Badge>
-            <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl">
+            <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl lg:text-5xl">
               Machine Learning Performance Analytics
             </h1>
             <p className="text-sm leading-relaxed text-[#9BA9BD] sm:text-base">
@@ -98,7 +109,11 @@ export function AnalyticsPage() {
               displays fabricated benchmarks or training-set scores as generalization metrics.
             </p>
           </div>
+        </Container>
+      </div>
 
+      <div className="py-10 sm:py-12">
+        <Container className="space-y-8">
           {loading ? (
             <div className="grid gap-5 md:grid-cols-3">
               <Skeleton className="h-44 w-full" />
@@ -146,7 +161,7 @@ export function AnalyticsPage() {
             </Card>
           ) : (
             <div className="space-y-8">
-              {/* Model Comparison Cards */}
+              {/* Model Comparison Bento Cards with Animated Counters */}
               <div className="grid gap-5 lg:grid-cols-3">
                 {data.models.map((m) => (
                   <Card
@@ -179,13 +194,13 @@ export function AnalyticsPage() {
                       <div className="rounded-xl border border-[rgba(148,163,184,0.14)] bg-[#090D14]/85 p-3">
                         <p className="text-xs text-[#9BA9BD]">Accuracy</p>
                         <p className="font-display text-lg font-bold text-[#F4F7FC] tabular-nums">
-                          {formatPct(m.accuracy)}
+                          <AnimatedCounter value={m.accuracy * 100} decimals={2} suffix="%" />
                         </p>
                       </div>
                       <div className="rounded-xl border border-[rgba(148,163,184,0.14)] bg-[#090D14]/85 p-3">
                         <p className="text-xs text-[#9BA9BD]">Macro F1</p>
                         <p className="font-display text-lg font-bold text-[#36D6C0] tabular-nums">
-                          {formatPct(m.f1_macro)}
+                          <AnimatedCounter value={m.f1_macro * 100} decimals={2} suffix="%" />
                         </p>
                       </div>
                       <div className="rounded-xl border border-[rgba(148,163,184,0.14)] bg-[#090D14]/85 p-3">
@@ -210,7 +225,7 @@ export function AnalyticsPage() {
                 ))}
               </div>
 
-              {/* Charts Row */}
+              {/* Charts Bento Row */}
               <div className="grid gap-6 lg:grid-cols-12">
                 <Card surface="glass" padding="lg" className="space-y-4 lg:col-span-7">
                   <div>
@@ -225,6 +240,16 @@ export function AnalyticsPage() {
                   <div className="h-80 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={chartData}>
+                        <defs>
+                          <linearGradient id="accGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#7B9CFF" stopOpacity={0.95} />
+                            <stop offset="100%" stopColor="#456BFF" stopOpacity={0.65} />
+                          </linearGradient>
+                          <linearGradient id="recGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#36D6C0" stopOpacity={0.95} />
+                            <stop offset="100%" stopColor="#21A89A" stopOpacity={0.65} />
+                          </linearGradient>
+                        </defs>
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.14)" />
                         <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#9BA9BD' }} />
                         <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#9BA9BD' }} />
@@ -238,9 +263,9 @@ export function AnalyticsPage() {
                           itemStyle={{ color: '#F4F7FC' }}
                         />
                         <Legend wrapperStyle={{ color: '#9BA9BD', fontSize: 12 }} />
-                        <Bar dataKey="Accuracy" fill="#7B9CFF" radius={[6, 6, 0, 0]} />
+                        <Bar dataKey="Accuracy" fill="url(#accGrad)" radius={[6, 6, 0, 0]} />
                         <Bar dataKey="Precision (Macro)" fill="#456BFF" radius={[6, 6, 0, 0]} />
-                        <Bar dataKey="Recall (Macro)" fill="#36D6C0" radius={[6, 6, 0, 0]} />
+                        <Bar dataKey="Recall (Macro)" fill="url(#recGrad)" radius={[6, 6, 0, 0]} />
                         <Bar dataKey="F1 (Macro)" fill="#9BA9BD" radius={[6, 6, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
@@ -253,7 +278,7 @@ export function AnalyticsPage() {
                     <div className="flex items-center gap-2 text-[#F4F7FC]">
                       <Database className="h-5 w-5 text-[#7B9CFF]" aria-hidden="true" />
                       <h2 className="font-display text-lg font-bold">
-                        Dataset & Audit Metadata
+                        Dataset &amp; Audit Metadata
                       </h2>
                     </div>
 
@@ -261,25 +286,25 @@ export function AnalyticsPage() {
                       <div className="rounded-xl border border-[rgba(148,163,184,0.12)] bg-[#090D14]/80 p-3">
                         <dt className="text-[#9BA9BD]">Raw Dataset Rows</dt>
                         <dd className="mt-0.5 font-display text-base font-bold text-[#F4F7FC] tabular-nums">
-                          {data.dataset_info.raw_row_count.toLocaleString()}
+                          <AnimatedCounter value={data.dataset_info.raw_row_count} />
                         </dd>
                       </div>
                       <div className="rounded-xl border border-[rgba(148,163,184,0.12)] bg-[#090D14]/80 p-3">
                         <dt className="text-[#9BA9BD]">Cleaned Unique Rows</dt>
                         <dd className="mt-0.5 font-display text-base font-bold text-[#F4F7FC] tabular-nums">
-                          {data.dataset_info.cleaned_row_count.toLocaleString()}
+                          <AnimatedCounter value={data.dataset_info.cleaned_row_count} />
                         </dd>
                       </div>
                       <div className="rounded-xl border border-[rgba(148,163,184,0.12)] bg-[#090D14]/80 p-3">
                         <dt className="text-[#9BA9BD]">Symptom Features</dt>
                         <dd className="mt-0.5 font-display text-base font-bold text-[#36D6C0] tabular-nums">
-                          {data.dataset_info.feature_count}
+                          <AnimatedCounter value={data.dataset_info.feature_count} />
                         </dd>
                       </div>
                       <div className="rounded-xl border border-[rgba(148,163,184,0.12)] bg-[#090D14]/80 p-3">
                         <dt className="text-[#9BA9BD]">Evaluated Classes</dt>
                         <dd className="mt-0.5 font-display text-base font-bold text-[#7B9CFF] tabular-nums">
-                          {data.dataset_info.class_count}
+                          <AnimatedCounter value={data.dataset_info.class_count} />
                         </dd>
                       </div>
                       <div className="rounded-xl border border-[rgba(148,163,184,0.12)] bg-[#090D14]/80 p-3">
@@ -351,7 +376,7 @@ export function AnalyticsPage() {
                               {row.map((val, cIdx) => (
                                 <td
                                   key={cIdx}
-                                  className={`border border-[rgba(148,163,184,0.14)] p-2 text-center tabular-nums ${
+                                  className={`border border-[rgba(148,163,184,0.14)] p-2 text-center transition-colors tabular-nums hover:border-[#7B9CFF]/60 ${
                                     rIdx === cIdx
                                       ? 'bg-[#36D6C0]/20 font-bold text-[#6DF0DD]'
                                       : val > 0

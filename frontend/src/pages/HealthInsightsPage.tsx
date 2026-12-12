@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   BookOpen,
   ChevronDown,
@@ -8,6 +9,7 @@ import {
   ShieldAlert,
   Sparkles,
 } from 'lucide-react'
+import { CLINICAL_EASE } from '@/animations/motion'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -16,6 +18,7 @@ import { PageTransition } from '@/components/ui/MotionPrimitives'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { StatusBanner } from '@/components/ui/StatusBanner'
 import { api, ApiError, type AssistantExplainResponse, type InsightItem } from '@/services/api'
+import neuroImg from '@/assets/images/category-neuro.webp'
 
 const SUGGESTED_QUESTIONS = [
   'What does uncalibrated model score mean?',
@@ -75,29 +78,42 @@ export function HealthInsightsPage() {
 
   return (
     <PageTransition>
-      <div className="py-10 sm:py-14">
-        <Container className="space-y-12">
-          <div className="clinical-glass max-w-4xl space-y-3 rounded-3xl p-6 sm:p-8">
+      {/* Full-Bleed Neural Synaptic Header */}
+      <div className="relative overflow-hidden border-b border-[rgba(148,163,184,0.14)] bg-[#060910] py-10 sm:py-14">
+        <img
+          src={neuroImg}
+          alt=""
+          aria-hidden="true"
+          className="masked-fade-right pointer-events-none absolute inset-y-0 right-0 hidden h-full w-1/2 object-cover opacity-35 lg:block"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#060910] via-[#060910]/88 to-transparent" />
+
+        <Container className="relative z-10">
+          <div className="max-w-3xl space-y-3">
             <Badge variant="teal" icon={<HeartPulse className="h-3.5 w-3.5" />}>
-              Preventive Literacy & Education
+              Preventive Literacy &amp; Education
             </Badge>
-            <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl">
-              Health Insights & Educational Guide
+            <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl lg:text-5xl">
+              Health Insights &amp; Educational Guide
             </h1>
             <p className="text-sm leading-relaxed text-[#9BA9BD] sm:text-base">
               Evidence-grounded public health fundamentals, symptom literacy articles,
               frequently asked questions, and a safeguarded terminology explainer.
             </p>
           </div>
+        </Container>
+      </div>
 
-          {/* Educational Terminology Helper */}
-          <Card surface="ice" padding="lg" className="space-y-5">
+      <div className="py-10 sm:py-12">
+        <Container className="space-y-12">
+          {/* Educational Terminology Studio */}
+          <Card surface="ice" interactive padding="lg" className="space-y-5">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-[#7B9CFF]" aria-hidden="true" />
                   <h2 className="font-display text-lg font-bold text-[#F4F7FC]">
-                    Educational Terminology & Navigation Assistant
+                    Educational Terminology &amp; Navigation Assistant
                   </h2>
                 </div>
                 <p className="text-xs text-[#E2E8F0]">
@@ -154,35 +170,44 @@ export function HealthInsightsPage() {
               />
             )}
 
-            {assistantReply && (
-              <Card surface="elevated" padding="md" className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge variant="teal">
-                    {assistantReply.source_type === 'llm_assisted'
-                      ? 'Generated Educational Summary'
-                      : 'Verified Medical Glossary'}
-                  </Badge>
-                  {assistantReply.matched_topics.length > 0 && (
-                    <span className="text-xs text-[#9BA9BD]">
-                      Topics: {assistantReply.matched_topics.join(', ')}
-                    </span>
-                  )}
-                </div>
-                <p className="text-sm leading-relaxed text-[#E2E8F0]">
-                  {assistantReply.answer}
-                </p>
-                <p className="flex items-center gap-1.5 border-t border-[rgba(148,163,184,0.14)] pt-2.5 text-xs text-[#9BA9BD]">
-                  <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
-                  <span>{assistantReply.disclaimer}</span>
-                </p>
-              </Card>
-            )}
+            <AnimatePresence>
+              {assistantReply && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.25, ease: CLINICAL_EASE }}
+                >
+                  <Card surface="elevated" padding="md" className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Badge variant="teal">
+                        {assistantReply.source_type === 'llm_assisted'
+                          ? 'Generated Educational Summary'
+                          : 'Verified Medical Glossary'}
+                      </Badge>
+                      {assistantReply.matched_topics.length > 0 && (
+                        <span className="text-xs text-[#9BA9BD]">
+                          Topics: {assistantReply.matched_topics.join(', ')}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm leading-relaxed text-[#E2E8F0]">
+                      {assistantReply.answer}
+                    </p>
+                    <p className="flex items-center gap-1.5 border-t border-[rgba(148,163,184,0.14)] pt-2.5 text-xs text-[#9BA9BD]">
+                      <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+                      <span>{assistantReply.disclaimer}</span>
+                    </p>
+                  </Card>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </Card>
 
           {/* Educational Modules */}
           <section className="space-y-5">
             <h2 className="font-display text-2xl font-bold text-[#F4F7FC]">
-              Preventive Health & Symptom Literacy
+              Preventive Health &amp; Symptom Literacy
             </h2>
             {loading ? (
               <div className="grid gap-5 md:grid-cols-2">
@@ -222,7 +247,7 @@ export function HealthInsightsPage() {
             )}
           </section>
 
-          {/* Frequently Asked Questions */}
+          {/* Animated Frequently Asked Questions */}
           {faqs.length > 0 && (
             <section className="space-y-4">
               <h2 className="font-display text-2xl font-bold text-[#F4F7FC]">
@@ -232,7 +257,7 @@ export function HealthInsightsPage() {
                 {faqs.map((faq, idx) => {
                   const open = openFaq === idx
                   return (
-                    <Card key={faq.question} surface="glass" padding="none">
+                    <Card key={faq.question} surface="glass" padding="none" className="overflow-hidden">
                       <button
                         type="button"
                         aria-expanded={open}
@@ -243,16 +268,26 @@ export function HealthInsightsPage() {
                           {faq.question}
                         </span>
                         <ChevronDown
-                          className={`h-4 w-4 shrink-0 text-[#9BA9BD] transition-transform ${
+                          className={`h-4 w-4 shrink-0 text-[#9BA9BD] transition-transform duration-200 ${
                             open ? 'rotate-180 text-[#36D6C0]' : ''
                           }`}
                         />
                       </button>
-                      {open && (
-                        <div className="border-t border-[rgba(148,163,184,0.14)] px-6 py-4 text-sm leading-relaxed text-[#9BA9BD]">
-                          {faq.answer}
-                        </div>
-                      )}
+                      <AnimatePresence initial={false}>
+                        {open && (
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.22, ease: CLINICAL_EASE }}
+                            className="overflow-hidden border-t border-[rgba(148,163,184,0.14)]"
+                          >
+                            <div className="px-6 py-4 text-sm leading-relaxed text-[#9BA9BD]">
+                              {faq.answer}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </Card>
                   )
                 })}

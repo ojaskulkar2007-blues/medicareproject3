@@ -43,7 +43,11 @@ test.describe('MediCare Cinematic 3D & Full-Stack QA', () => {
         () => document.documentElement.scrollWidth > window.innerWidth,
       )
       expect(overflow, `Horizontal overflow detected on ${route}`).toBe(false)
-      if (['/login', '/symptom-checker', '/analytics', '/privacy', '/settings'].includes(route)) {
+      if (
+        ['/login', '/symptom-checker', '/diseases', '/analytics', '/about', '/privacy', '/settings'].includes(
+          route,
+        )
+      ) {
         const slug = route.replace('/', '') || 'home'
         await page.waitForTimeout(350)
         await page.screenshot({ path: `${SCRATCH_DIR}/route-${slug}-1440.png` })
@@ -140,14 +144,18 @@ test.describe('MediCare Cinematic 3D & Full-Stack QA', () => {
     await expect(page.getByText('Bernoulli Naive Bayes', { exact: true })).toBeVisible()
     await page.waitForTimeout(450)
     await page.screenshot({ path: `${SCRATCH_DIR}/route-results-1440.png` })
+  })
 
-    // Responsive checks at 1440, 1280, 768, 390, 360
+  test('verifies responsive layouts across 1440, 1280, 768, 390, and 360 viewports with zero horizontal overflow', async ({
+    page,
+  }) => {
     for (const vp of VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto('/', { waitUntil: 'networkidle' })
       await expect(page.getByText('INITIALIZING MEDICAL INTELLIGENCE')).toBeHidden({
         timeout: 6000,
       })
+      await page.waitForTimeout(300)
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth,
       )

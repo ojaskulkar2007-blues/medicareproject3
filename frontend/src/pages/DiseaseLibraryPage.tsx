@@ -11,6 +11,7 @@ import { StatusBanner } from '@/components/ui/StatusBanner'
 import { api, ApiError } from '@/services/api'
 import type { DiseaseSummary } from '@/types'
 import { cn } from '@/utils/cn'
+import microImg from '@/assets/images/category-cellular-micro.webp'
 
 const DnaHelixNeuralScene = lazy(() =>
   import('@/components/3d/DnaHelixNeuralScene').then((m) => ({
@@ -93,30 +94,40 @@ export function DiseaseLibraryPage() {
 
   return (
     <PageTransition>
-      <div className="py-10 sm:py-14">
-        <Container className="space-y-8">
-          {/* Header Banner with 3D Molecular Anchor */}
-          <div className="clinical-glass grid items-center gap-6 rounded-3xl p-6 sm:p-8 lg:grid-cols-12">
-            <div className="space-y-3 lg:col-span-8">
-              <Badge variant="teal" icon={<BookOpen className="h-3.5 w-3.5" />}>
-                Curated Educational Reference
-              </Badge>
-              <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl">
-                Disease Knowledge Library
-              </h1>
-              <p className="max-w-2xl text-sm leading-relaxed text-[#9BA9BD] sm:text-base">
-                Verified educational summaries covering common symptoms, general causes, risk
-                factors, and warning signs—referencing established public health organizations
-                including WHO and NHS.
-              </p>
-            </div>
-            <div className="hidden h-44 lg:col-span-4 lg:block">
-              <Suspense fallback={<div className="h-full w-full animate-pulse rounded-2xl bg-[#090D14]" />}>
-                <DnaHelixNeuralScene compact />
-              </Suspense>
-            </div>
-          </div>
+      {/* Full-Bleed Molecular Atlas Header */}
+      <div className="relative overflow-hidden border-b border-[rgba(148,163,184,0.14)] bg-[#060910] py-10 sm:py-14">
+        <img
+          src={microImg}
+          alt=""
+          aria-hidden="true"
+          className="masked-fade-right pointer-events-none absolute inset-y-0 right-0 hidden h-full w-3/5 object-cover opacity-35 lg:block"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#060910] via-[#060910]/88 to-transparent" />
 
+        <Container className="relative z-10 grid items-center gap-6 lg:grid-cols-12">
+          <div className="space-y-3 lg:col-span-8">
+            <Badge variant="teal" icon={<BookOpen className="h-3.5 w-3.5" />}>
+              Curated Educational Reference
+            </Badge>
+            <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl lg:text-5xl">
+              Disease Knowledge Library
+            </h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-[#9BA9BD] sm:text-base">
+              Verified educational summaries covering common symptoms, general causes, risk
+              factors, and warning signs—referencing established public health organizations
+              including WHO and NHS.
+            </p>
+          </div>
+          <div className="hidden h-48 overflow-hidden rounded-2xl border border-[rgba(148,163,184,0.16)] bg-[#05070B]/85 lg:col-span-4 lg:block">
+            <Suspense fallback={<div className="h-full w-full animate-pulse bg-[#090D14]" />}>
+              <DnaHelixNeuralScene compact />
+            </Suspense>
+          </div>
+        </Container>
+      </div>
+
+      <div className="py-10 sm:py-12">
+        <Container className="space-y-8">
           {/* Search & Filters */}
           <Card surface="glass" padding="md" className="space-y-4">
             <div className="flex flex-col gap-3 md:flex-row md:items-center">

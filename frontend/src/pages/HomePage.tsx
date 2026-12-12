@@ -1,21 +1,16 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useReducedMotion } from 'framer-motion'
-import {
-  Activity,
-  ArrowRight,
-  Cpu,
-  Database,
-  FileSearch,
-  Lock,
-  ShieldAlert,
-  Stethoscope,
-} from 'lucide-react'
+import { ArrowRight, Lock, Microscope, ShieldAlert } from 'lucide-react'
 import { CapabilitySection } from '@/components/cinematic/CapabilitySection'
 import { ExperiencePreloader } from '@/components/cinematic/ExperiencePreloader'
+import { NeuralPipelineConduit } from '@/components/cinematic/NeuralPipelineConduit'
 import { ScrollExperience } from '@/components/cinematic/ScrollExperience'
-import { Button } from '@/components/ui/Button'
+import { Badge } from '@/components/ui/Badge'
 import { PageTransition, RevealSection } from '@/components/ui/MotionPrimitives'
+import { SpotlightCard } from '@/components/vfx/SpotlightCard'
+import cardioImg from '@/assets/images/category-cardio-resp.webp'
+import labDarkImg from '@/assets/images/about-diagnostics-lab.webp'
 
 const OrbitalScanner3D = lazy(() =>
   import('@/components/3d/OrbitalScanner3D').then((m) => ({
@@ -27,31 +22,23 @@ const WORKFLOW_STEPS = [
   {
     num: '01',
     title: 'Select Symptoms',
-    body: 'Filter by clinical category or interactive anatomical zones using verified vocabulary terms alongside context.',
+    body: 'Filter via clinical categories or interactive anatomical torso hotspots using validated vocabulary terms.',
   },
   {
     num: '02',
     title: 'Process Your Input',
-    body: 'Independent emergency red-flag screening evaluates immediately while symptoms encode into binary ML features.',
+    body: 'Independent emergency red-flag screening runs immediately while symptoms encode into binary ML features.',
   },
   {
     num: '03',
     title: 'Explore Possible Conditions',
-    body: 'Inspect up to five ranked educational predictions with matched symptom overlaps and transparent model scores.',
+    body: 'Inspect up to five ranked educational predictions with matched symptom overlaps and model scores.',
   },
   {
     num: '04',
     title: 'Understand Your Next Steps',
     body: 'Review verified WHO/NHS condition summaries, risk factors, and export an educational doctor-visit note.',
   },
-]
-
-const PIPELINE_STAGES = [
-  { label: 'Input', sub: 'Validated Symptom Set', icon: FileSearch },
-  { label: 'Preprocessing', sub: 'Binary Feature Vector', icon: Database },
-  { label: 'Classification', sub: 'Tree / Forest / Bernoulli NB', icon: Cpu },
-  { label: 'Ranking', sub: 'Score & Abstention Guard', icon: Activity },
-  { label: 'Results', sub: 'Educational Guidance', icon: Stethoscope },
 ]
 
 export function HomePage() {
@@ -117,110 +104,108 @@ export function HomePage() {
         onSceneReady={handleSceneReady}
       />
 
-      {/* Post-Scroll Editorial Experience & Three Frosted Capability Cards */}
+      {/* Post-Scroll Editorial Experience & Three Spotlight Capability Cards */}
       <CapabilitySection />
 
-      {/* How MediCare Works — Obsidian Clinical Grid */}
-      <RevealSection className="border-t border-[rgba(148,163,184,0.14)] bg-[#090D14] py-20 text-[#F4F7FC] sm:py-28">
-        <div id="how-it-works" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 sm:px-8 lg:px-12">
-          <div className="max-w-2xl space-y-4">
-            <p
-              className="text-[11px] font-medium tracking-[0.22em] text-[#7B9CFF] uppercase"
-              style={{ fontFamily: 'var(--font-mono-tech)' }}
-            >
-              HOW MEDICARE WORKS
-            </p>
-            <h2
-              className="text-3xl font-semibold tracking-tight text-[#F4F7FC] sm:text-4xl lg:text-5xl"
-              style={{ fontFamily: 'var(--font-serif-editorial)' }}
-            >
-              Structured Clinical Workflow.
-            </h2>
-            <p className="text-[15px] leading-relaxed text-[#9BA9BD] sm:text-[17px]">
-              Four transparent stages engineered to keep urgent safety screening independent
-              and machine learning outputs clearly contextualized.
-            </p>
-          </div>
+      {/* Atmospheric Full-Bleed Research Feature Split Band */}
+      <RevealSection className="relative overflow-hidden border-t border-[rgba(148,163,184,0.14)] bg-[#070B12] py-20 sm:py-28">
+        <img
+          src={labDarkImg}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          className="masked-fade-right pointer-events-none absolute inset-y-0 right-0 hidden h-full w-3/5 object-cover opacity-35 lg:block"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070B12] via-[#070B12]/90 to-transparent"
+          aria-hidden="true"
+        />
 
-          <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-            {WORKFLOW_STEPS.map((step) => (
-              <div
-                key={step.num}
-                className="clinical-glass flex h-full flex-col justify-between rounded-2xl p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#36D6C0]/45"
+        <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+          <div className="grid items-center gap-12 lg:grid-cols-12">
+            <div className="space-y-6 lg:col-span-7">
+              <Badge variant="cobalt" icon={<Microscope className="h-3.5 w-3.5" />}>
+                Scientific Methodology First
+              </Badge>
+              <h2
+                className="text-3xl font-semibold tracking-tight text-[#F4F7FC] sm:text-4xl lg:text-5xl"
+                style={{ fontFamily: 'var(--font-serif-editorial)' }}
               >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span
-                      className="text-xl font-semibold text-[#7B9CFF] tabular-nums"
-                      style={{ fontFamily: 'var(--font-mono-tech)' }}
-                    >
-                      {step.num}
-                    </span>
-                    <span className="h-2 w-2 rounded-full bg-[#36D6C0]" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-5 font-display text-lg font-semibold text-[#F4F7FC]">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#9BA9BD]">{step.body}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+                Transparent Classification.
+                <br />
+                Never Black-Box Certainty.
+              </h2>
+              <p className="max-w-2xl text-[15px] leading-relaxed text-[#9BA9BD] sm:text-[17px]">
+                Every ranked output comes from real supervised machine learning pipelines
+                benchmarked on held-out clinical splits. Uncalibrated scores are paired with
+                explicit feature overlaps and abstention guards when symptom signals are sparse.
+              </p>
 
-          {/* Technology Architecture Strip with Live 3D Orbital Diagnostic Node */}
-          <div className="clinical-glass-strong mt-14 grid gap-8 rounded-3xl p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
-            <div className="space-y-6 lg:col-span-8">
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                <div>
-                  <p
-                    className="text-[11px] tracking-[0.2em] text-[#36D6C0] uppercase"
-                    style={{ fontFamily: 'var(--font-mono-tech)' }}
-                  >
-                    MACHINE LEARNING ARCHITECTURE
-                  </p>
-                  <h3
-                    className="mt-2 text-2xl font-semibold text-[#F4F7FC] sm:text-3xl"
-                    style={{ fontFamily: 'var(--font-serif-editorial)' }}
-                  >
-                    From Validated Input to Ranked Possibilities
-                  </h3>
-                </div>
-                <Link
-                  to="/analytics"
-                  className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.16em] text-[#7B9CFF] uppercase hover:text-[#36D6C0]"
-                  style={{ fontFamily: 'var(--font-mono-tech)' }}
-                >
-                  <span>INSPECT MODEL METRICS</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-
-              <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-5">
-                {PIPELINE_STAGES.map((stage, idx) => {
-                  const Icon = stage.icon
-                  return (
-                    <div
-                      key={stage.label}
-                      className="rounded-2xl border border-[rgba(148,163,184,0.14)] bg-[#05070B]/75 p-4 transition-colors hover:border-[#7B9CFF]/40"
-                    >
-                      <div className="flex items-center justify-between">
-                        <Icon className="h-4 w-4 text-[#36D6C0]" aria-hidden="true" />
-                        <span
-                          className="text-[10px] text-[#64748B]"
-                          style={{ fontFamily: 'var(--font-mono-tech)' }}
-                        >
-                          0{idx + 1}
-                        </span>
-                      </div>
-                      <p className="mt-3 text-sm font-semibold text-[#F4F7FC]">{stage.label}</p>
-                      <p className="mt-1 text-xs text-[#9BA9BD]">{stage.sub}</p>
+              <div className="grid gap-4 pt-2 sm:grid-cols-2">
+                {WORKFLOW_STEPS.map((step) => (
+                  <SpotlightCard key={step.num} className="rounded-2xl p-5">
+                    <div className="flex items-center justify-between">
+                      <span
+                        className="text-sm font-semibold text-[#7B9CFF] tabular-nums"
+                        style={{ fontFamily: 'var(--font-mono-tech)' }}
+                      >
+                        STEP {step.num}
+                      </span>
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#36D6C0]" aria-hidden="true" />
                     </div>
-                  )
-                })}
+                    <h3 className="mt-3 font-display text-base font-semibold text-[#F4F7FC]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#9BA9BD]">
+                      {step.body}
+                    </p>
+                  </SpotlightCard>
+                ))}
               </div>
             </div>
 
-            <div className="relative flex h-64 items-center justify-center rounded-2xl border border-[rgba(148,163,184,0.12)] bg-[#05070B]/90 lg:col-span-4">
+            <div className="lg:col-span-5">
+              <div className="clinical-glass-strong relative overflow-hidden rounded-3xl p-4 sm:p-6">
+                <div className="relative h-72 w-full overflow-hidden rounded-2xl bg-[#05070B]">
+                  <img
+                    src={cardioImg}
+                    alt="Sculptural translucent pulmonary and cardiac core illustration"
+                    loading="lazy"
+                    className="masked-biophotonic h-full w-full object-contain opacity-90"
+                  />
+                </div>
+                <div className="mt-4 flex items-center justify-between border-t border-[rgba(148,163,184,0.14)] pt-4 text-xs text-[#9BA9BD]">
+                  <span
+                    className="tracking-[0.16em] text-[#36D6C0] uppercase"
+                    style={{ fontFamily: 'var(--font-mono-tech)' }}
+                  >
+                    SYSTEM ARCHITECTURE
+                  </span>
+                  <Link
+                    to="/diseases"
+                    className="inline-flex items-center gap-1 font-semibold text-[#7B9CFF] hover:text-[#36D6C0]"
+                  >
+                    <span>Explore Atlas</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </RevealSection>
+
+      {/* Optical Conduit & Live WebGL Diagnostic Architecture Band */}
+      <RevealSection
+        className="border-t border-[rgba(148,163,184,0.14)] bg-[#090D14] py-20 text-[#F4F7FC] sm:py-28"
+      >
+        <div id="how-it-works" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 sm:px-8 lg:px-12">
+          <div className="clinical-glass-strong grid gap-8 rounded-3xl p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-8">
+              <NeuralPipelineConduit />
+            </div>
+
+            <div className="relative flex h-64 items-center justify-center rounded-2xl border border-[rgba(148,163,184,0.14)] bg-[#05070B]/95 lg:col-span-4">
               <Suspense fallback={<div className="h-full w-full animate-pulse rounded-2xl bg-[#101722]" />}>
                 <OrbitalScanner3D />
               </Suspense>
@@ -228,45 +213,43 @@ export function HomePage() {
                 className="pointer-events-none absolute bottom-3 left-4 text-[10px] tracking-[0.18em] text-[#9BA9BD] uppercase"
                 style={{ fontFamily: 'var(--font-mono-tech)' }}
               >
-                LIVE INFERENCE PIPELINE
+                BLOOM TELEMETRY CORE
               </span>
             </div>
           </div>
 
-          {/* Responsible AI + Privacy Row */}
+          {/* Responsible AI + Non-Delayed Emergency Banner */}
           <div className="mt-10 grid gap-5 md:grid-cols-2">
-            <div className="clinical-glass flex items-start gap-4 rounded-2xl p-6">
+            <SpotlightCard className="flex items-start gap-4 rounded-2xl p-6">
               <Lock className="mt-0.5 h-5 w-5 shrink-0 text-[#7B9CFF]" aria-hidden="true" />
               <div className="space-y-1.5">
                 <h3 className="font-display text-base font-semibold text-[#F4F7FC]">
-                  Responsible AI & Uncalibrated Transparency
+                  Responsible AI &amp; Uncalibrated Transparency
                 </h3>
                 <p className="text-sm leading-relaxed text-[#9BA9BD]">
                   MediCare exposes held-out evaluation splits openly and separates model
-                  ranking scores from calibrated diagnostic probabilities, with an explicit
-                  low-signal abstention threshold.
+                  ranking scores from calibrated diagnostic probabilities, with explicit
+                  low-signal abstention thresholds.
                 </p>
               </div>
-            </div>
+            </SpotlightCard>
 
-            <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-red-400/35 bg-red-950/25 p-6 sm:flex-row sm:items-center">
-              <div className="flex items-start gap-3.5">
-                <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-400" aria-hidden="true" />
-                <div className="space-y-1 text-xs leading-relaxed text-red-100/90 sm:text-sm">
-                  <p className="font-semibold text-white">
-                    Educational Information Only — Not a Medical Diagnosis
-                  </p>
-                  <p>
-                    For severe chest pain, breathing distress, sudden weakness, or fainting,
-                    contact emergency services immediately (India:{' '}
-                    <strong className="text-white">112 / 108</strong> • International: 911 / 999).
-                  </p>
-                </div>
+            <div className="flex items-start gap-3.5 rounded-2xl border border-red-400/35 bg-red-950/30 p-6">
+              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-400" aria-hidden="true" />
+              <div className="space-y-1 text-xs leading-relaxed text-red-100/90 sm:text-sm">
+                <p className="font-semibold text-white">
+                  Educational Information Only — Not a Medical Diagnosis
+                </p>
+                <p>
+                  For severe chest pain, breathing distress, sudden weakness, or fainting,
+                  contact emergency services immediately (India:{' '}
+                  <strong className="text-white">112 / 108</strong> • International: 911 / 999).
+                </p>
               </div>
             </div>
           </div>
 
-          {/* Final CTA Banner */}
+          {/* Final Editorial CTA */}
           <div className="clinical-glass-strong mt-12 flex flex-col items-start justify-between gap-6 rounded-3xl p-8 sm:flex-row sm:items-center sm:p-10">
             <div className="max-w-xl space-y-2">
               <p
@@ -283,19 +266,18 @@ export function HomePage() {
               </h2>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link to="/symptom-checker">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  rightIcon={<ArrowRight className="h-4 w-4" />}
-                >
-                  Start Symptom Analysis
-                </Button>
+              <Link
+                to="/symptom-checker"
+                className="btn-light-sweep inline-flex h-12 items-center justify-center gap-2.5 rounded-2xl border border-[#7B9CFF]/60 bg-gradient-to-r from-[#7B9CFF] to-[#456BFF] px-6 text-sm font-semibold text-[#05070B] shadow-[0_0_24px_rgba(69,107,255,0.3)] transition-all duration-200 hover:shadow-[0_0_32px_rgba(123,156,255,0.48)] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7B9CFF]"
+              >
+                <span>Start Symptom Analysis</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link to="/diseases">
-                <Button variant="outline" size="lg">
-                  Explore Disease Library
-                </Button>
+              <Link
+                to="/diseases"
+                className="inline-flex h-12 items-center justify-center rounded-2xl border border-[rgba(148,163,184,0.22)] bg-[rgba(20,30,44,0.55)] px-6 text-sm font-medium text-[#F4F7FC] backdrop-blur-md transition-all duration-200 hover:border-[#7B9CFF]/60 hover:bg-[rgba(123,156,255,0.1)]"
+              >
+                Explore Disease Library
               </Link>
             </div>
           </div>

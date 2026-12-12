@@ -57,9 +57,9 @@ export function LoginPage() {
   return (
     <PageTransition>
       <div className="py-10 sm:py-16">
-        <Container className="grid items-center gap-8 lg:grid-cols-12">
-          {/* Left 3D Futuristic Visualization Column */}
-          <div className="clinical-glass relative hidden min-h-[540px] flex-col justify-between overflow-hidden rounded-3xl p-8 lg:col-span-6 lg:flex">
+        <Container className="grid items-center gap-10 lg:grid-cols-12">
+          {/* Left 3D + Molecular Visual Column */}
+          <div className="clinical-glass-strong relative hidden min-h-[560px] flex-col justify-between overflow-hidden rounded-3xl p-8 lg:col-span-6 lg:flex">
             <div className="relative z-10 space-y-2">
               <p
                 className="text-[11px] tracking-[0.2em] text-[#36D6C0] uppercase"
@@ -75,13 +75,13 @@ export function LoginPage() {
               </h2>
             </div>
 
-            <div className="relative z-0 my-2 h-72 w-full">
+            <div className="relative z-0 my-2 h-72 w-full overflow-hidden rounded-2xl">
               <Suspense fallback={<div className="h-full w-full animate-pulse rounded-2xl bg-[#090D14]" />}>
                 <DnaHelixNeuralScene />
               </Suspense>
             </div>
 
-            <div className="relative z-10 flex items-start gap-3 rounded-2xl border border-[rgba(148,163,184,0.16)] bg-[#090D14]/80 p-4 text-xs leading-relaxed text-[#9BA9BD]">
+            <div className="relative z-10 flex items-start gap-3 rounded-2xl border border-[rgba(148,163,184,0.16)] bg-[#090D14]/85 p-4 text-xs leading-relaxed text-[#9BA9BD]">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#7B9CFF]" aria-hidden="true" />
               <p>
                 Signed-in accounts only store your symptom vectors and timestamps with Argon2
@@ -112,7 +112,7 @@ export function LoginPage() {
               <StatusBanner tone="urgent" title="Sign In Failed" description={error} />
             )}
 
-            <Card surface="glass" padding="lg">
+            <Card surface="glass" interactive padding="lg">
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
                 <InputField
                   id="login-email"

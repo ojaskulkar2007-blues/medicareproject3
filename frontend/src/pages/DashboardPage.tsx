@@ -11,6 +11,7 @@ import { StatusBanner } from '@/components/ui/StatusBanner'
 import { useAuth } from '@/hooks/useAuth'
 import { api, ApiError } from '@/services/api'
 import type { HistorySessionEntry } from '@/types'
+import heroBiophotonicsImg from '@/assets/images/hero-biophotonics-core.webp'
 
 export function DashboardPage() {
   const { user, isLoading: authLoading } = useAuth()
@@ -47,7 +48,7 @@ export function DashboardPage() {
       <PageTransition>
         <div className="py-16 sm:py-24">
           <Container narrow>
-            <Card surface="glass" padding="lg" className="space-y-4 text-center">
+            <Card surface="glass" interactive padding="lg" className="space-y-4 text-center">
               <h1 className="font-display text-2xl font-bold text-[#F4F7FC]">
                 Sign In to Access Your Dashboard
               </h1>
@@ -72,37 +73,47 @@ export function DashboardPage() {
 
   return (
     <PageTransition>
-      <div className="py-10 sm:py-14">
-        <Container className="space-y-8">
-          <div className="clinical-glass flex flex-col justify-between gap-4 rounded-3xl p-6 sm:flex-row sm:items-end sm:p-8">
-            <div className="space-y-2">
-              <Badge variant="teal">Member Workspace</Badge>
-              <h1 className="font-display text-3xl font-bold text-[#F4F7FC]">
-                Welcome back, {user?.full_name ?? 'Member'}
-              </h1>
-              <p className="text-sm text-[#9BA9BD]">
-                Review past educational ML symptom analyses or manage your privacy controls.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              <Link to="/profile">
-                <Button variant="outline" size="sm" leftIcon={<User className="h-4 w-4" />}>
-                  Profile
-                </Button>
-              </Link>
-              <Link to="/settings">
-                <Button variant="outline" size="sm" leftIcon={<Settings className="h-4 w-4" />}>
-                  Privacy & Settings
-                </Button>
-              </Link>
-              <Link to="/symptom-checker">
-                <Button variant="primary" size="sm" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                  New Analysis
-                </Button>
-              </Link>
-            </div>
-          </div>
+      <div className="relative overflow-hidden border-b border-[rgba(148,163,184,0.14)] bg-[#060910] py-10 sm:py-12">
+        <img
+          src={heroBiophotonicsImg}
+          alt=""
+          aria-hidden="true"
+          className="masked-fade-right pointer-events-none absolute inset-y-0 right-0 hidden h-full w-2/5 object-cover opacity-22 lg:block"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#060910] via-[#060910]/90 to-transparent" />
 
+        <Container className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="space-y-2">
+            <Badge variant="teal">Member Workspace</Badge>
+            <h1 className="font-display text-3xl font-bold text-[#F4F7FC] sm:text-4xl">
+              Welcome back, {user?.full_name ?? 'Member'}
+            </h1>
+            <p className="text-sm text-[#9BA9BD]">
+              Review past educational ML symptom analyses or manage your privacy controls.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <Link to="/profile">
+              <Button variant="outline" size="sm" leftIcon={<User className="h-4 w-4" />}>
+                Profile
+              </Button>
+            </Link>
+            <Link to="/settings">
+              <Button variant="outline" size="sm" leftIcon={<Settings className="h-4 w-4" />}>
+                Privacy &amp; Settings
+              </Button>
+            </Link>
+            <Link to="/symptom-checker">
+              <Button variant="primary" size="sm" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                New Analysis
+              </Button>
+            </Link>
+          </div>
+        </Container>
+      </div>
+
+      <div className="py-10 sm:py-12">
+        <Container className="space-y-8">
           {error && <StatusBanner tone="caution" title="History Notice" description={error} />}
 
           {authLoading || loading ? (
@@ -133,14 +144,18 @@ export function DashboardPage() {
                 Previous Symptom Analyses ({history.length})
               </h2>
               {history.map((item) => (
-                <Card key={item.session_uuid} surface="glass" padding="md" className="space-y-3">
+                <Card
+                  key={item.session_uuid}
+                  surface="glass"
+                  interactive
+                  padding="md"
+                  className="space-y-3"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-xs text-[#9BA9BD]">
                       <Clock className="h-3.5 w-3.5 text-[#36D6C0]" aria-hidden="true" />
                       <span>{new Date(item.analyzed_at).toLocaleString()}</span>
-                      {item.model_algorithm && (
-                        <span>• {item.model_algorithm}</span>
-                      )}
+                      {item.model_algorithm && <span>• {item.model_algorithm}</span>}
                     </div>
                     <div className="flex items-center gap-2">
                       {item.emergency_triggered && (
