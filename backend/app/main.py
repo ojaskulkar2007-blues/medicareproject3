@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
-from app.api.routes import account, auth, public
+from app.api.routes import account, admin, auth, public
 from app.core.config import get_settings
 from app.core.logging_config import SafeRequestLoggingMiddleware, configure_logging
 from app.core.security import limiter
@@ -107,6 +107,7 @@ def create_app() -> FastAPI:
             content={"detail": "An unexpected internal error occurred."},
         )
 
+    app.include_router(admin.router)
     app.include_router(public.router, prefix="/api", tags=["Public"])
     app.include_router(auth.router, prefix="/api", tags=["Authentication"])
     app.include_router(account.router, prefix="/api", tags=["Account"])

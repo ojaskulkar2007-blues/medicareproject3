@@ -268,3 +268,48 @@ def test_openapi_docs_enabled_in_dev_and_disabled_in_production(monkeypatch):
     # Restore cache cleanly after monkeypatch tears down
     monkeypatch.undo()
     get_settings.cache_clear()
+
+
+def test_admin_dashboard_renders_cleanly_in_dev_and_prod(monkeypatch):
+    from app.main import create_app
+
+    # Development: /admin serves HTML with docs_enabled=true and all four sections
+    monkeypatch.setenv("MEDICARE_ENV", "development")
+    monkeypatch.delenv("MEDICARE_ENABLE_DOCS", raising=False)
+    get_settings.cache_clear()
+    dev_app = create_app()
+    with TestClient(dev_app) as client:
+        res = client.get("/admin")
+        assert res.status_code == 200
+        assert "text/html" in res.headers["content-type"]
+        html = res.text
+        for expected in (
+            "MediCare",
+            "Backend Dashboard",
+            "Backend Server",
+            "AI Model",
+            "Health Check",
+            "Disease Prediction",
+            "Analytics",
+            "API Documentation",
+            '"docs_enabled": true',
+        ):
+            assert expected in html
+        # Confirm /admin stays excluded from REST OpenAPI schema
+        schema = client.get("/openapi.json").json()
+        assert "/admin" not in schema["paths"]
+
+    # Production: /admin still works cleanly and flags docs_enabled=false
+    monkeypatch.setenv("MEDICARE_ENV", "production")
+    monkeypatch.setenv("MEDICARE_SECRET_KEY", "b" * 64)
+    monkeypatch.setenv("MEDICARE_COOKIE_SECURE", "true")
+    get_settings.cache_clear()
+    prod_app = create_app()
+    with TestClient(prod_app) as prod_client:
+        res = prod_client.get("/admin")
+        assert res.status_code == 200
+        assert '"docs_enabled": false' in res.text
+        assert prod_client.get("/docs").status_code == 404
+
+    monkeypatch.undo()
+    get_settings.cache_clear()

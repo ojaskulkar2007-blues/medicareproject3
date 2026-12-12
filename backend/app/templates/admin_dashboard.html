@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#060A12" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none'%3E%3Crect width='40' height='40' rx='10' fill='%230F1624'/%3E%3Cpath d='M20 10V30M10 20H30' stroke='%2336D6C0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <title>MediCare — Backend Dashboard</title>
+    <style>
+      :root {
+        --bg-canvas: #060a12;
+        --bg-card: #0f1624;
+        --bg-card-hover: #141d2e;
+        --bg-subtle: #0a101b;
+        --text-primary: #f4f7fc;
+        --text-secondary: #9ba9bd;
+        --text-muted: #64748b;
+        --accent-blue: #7b9cff;
+        --accent-teal: #36d6c0;
+        --accent-amber: #fbbf24;
+        --accent-red: #f87171;
+        --border-subtle: rgba(148, 163, 184, 0.15);
+        --border-hover: rgba(123, 156, 255, 0.4);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        background-color: var(--bg-canvas);
+        background-image:
+          radial-gradient(640px circle at 18% 0%, rgba(54, 214, 192, 0.065), transparent 65%),
+          radial-gradient(640px circle at 84% 8%, rgba(123, 156, 255, 0.07), transparent 65%);
+        color: var(--text-primary);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .page-wrap {
+        max-width: 1020px;
+        margin: 0 auto;
+        padding: 28px 20px 48px;
+      }
+
+      /* Header */
+      .header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .brand-group {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand-logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        border: 1px solid rgba(123, 156, 255, 0.28);
+        background: linear-gradient(135deg, #101722, #090d14);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .brand-title {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--text-primary);
+      }
+
+      .brand-subtitle {
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-card);
+      }
+
+      .status-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--accent-teal);
+        box-shadow: 0 0 10px rgba(54, 214, 192, 0.55);
+      }
+
+      .status-dot.warning {
+        background: var(--accent-amber);
+        box-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
+      }
+
+      .status-dot.offline {
+        background: var(--accent-red);
+        box-shadow: 0 0 10px rgba(248, 113, 113, 0.45);
+      }
+
+      @keyframes gentlePulse {
+        0%, 100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.45;
+        }
+      }
+
+      .dot-pulse {
+        animation: gentlePulse 2.6s ease-in-out infinite;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .dot-pulse {
+          animation: none;
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 40px;
+        padding: 8px 15px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-subtle);
+        color: var(--text-primary);
+        transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+      }
+
+      .btn:hover:not(:disabled) {
+        background: var(--bg-card-hover);
+        border-color: var(--border-hover);
+        transform: translateY(-1px);
+      }
+
+      .btn:focus-visible {
+        outline: 2px solid var(--accent-blue);
+        outline-offset: 2px;
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: rgba(123, 156, 255, 0.16);
+        border-color: rgba(123, 156, 255, 0.45);
+        color: #dbe6ff;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: rgba(123, 156, 255, 0.25);
+        border-color: var(--accent-blue);
+      }
+
+      .btn-teal {
+        background: rgba(54, 214, 192, 0.14);
+        border-color: rgba(54, 214, 192, 0.42);
+        color: #bbf7ed;
+      }
+
+      .btn-teal:hover:not(:disabled) {
+        background: rgba(54, 214, 192, 0.22);
+        border-color: var(--accent-teal);
+      }
+
+      /* Sub-banner timestamp */
+      .meta-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 18px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      /* Grids */
+      .section-label {
+        margin-top: 28px;
+        margin-bottom: 12px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .status-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .actions-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      @media (max-width: 720px) {
+        .status-grid,
+        .actions-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 16px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+        transition: border-color 0.18s ease, background-color 0.18s ease;
+      }
+
+      .card:hover {
+        border-color: rgba(148, 163, 184, 0.28);
+      }
+
+      .status-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .card-kicker {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .status-value {
+        font-size: 24px;
+        font-weight: 700;
+        margin-top: 4px;
+        color: var(--text-primary);
+      }
+
+      .status-value.teal {
+        color: var(--accent-teal);
+      }
+
+      .status-value.amber {
+        color: var(--accent-amber);
+      }
+
+      .status-value.red {
+        color: var(--accent-red);
+      }
+
+      .card-detail {
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .action-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .icon-badge {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--accent-blue);
+        flex-shrink: 0;
+      }
+
+      .icon-badge.teal {
+        color: var(--accent-teal);
+      }
+
+      .card-title {
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .card-desc {
+        font-size: 14px;
+        color: var(--text-secondary);
+        line-height: 1.55;
+      }
+
+      .card-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding-top: 4px;
+      }
+
+      .preset-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .preset-label {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .preset-select {
+        min-height: 36px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-subtle);
+        color: var(--text-primary);
+        font-size: 13px;
+      }
+
+      .docs-disabled-pill {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        color: var(--accent-amber);
+        background: rgba(251, 191, 36, 0.1);
+        border: 1px solid rgba(251, 191, 36, 0.25);
+      }
+
+      /* Friendly Plain-English Inspector Panel */
+      .inspector-panel {
+        margin-top: 24px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-hover);
+        border-radius: 16px;
+        padding: 20px 22px;
+        display: none;
+      }
+
+      .inspector-panel.visible {
+        display: block;
+      }
+
+      .inspector-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .inspector-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .inspector-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      .kv-box {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+
+      .kv-key {
+        font-size: 11px;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .kv-val {
+        margin-top: 3px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary);
+        word-break: break-word;
+      }
+
+      .raw-json {
+        margin-top: 14px;
+        padding: 12px;
+        border-radius: 10px;
+        background: var(--bg-canvas);
+        border: 1px solid var(--border-subtle);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        color: var(--text-secondary);
+        overflow-x: auto;
+        white-space: pre-wrap;
+        display: none;
+      }
+
+      .raw-json.visible {
+        display: block;
+      }
+
+      .footer {
+        margin-top: 36px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-subtle);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page-wrap">
+      <!-- 1. Header -->
+      <header class="header">
+        <div class="brand-group">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 40 40" fill="none">
+              <path
+                d="M20 4L33.856 12V28L20 36L6.144 28V12L20 4Z"
+                stroke="#7B9CFF"
+                stroke-width="2"
+              />
+              <path
+                d="M20 12V28M12 20H28"
+                stroke="#F4F7FC"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <circle cx="20" cy="20" r="3" fill="#36D6C0" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">MediCare</h1>
+            <p class="brand-subtitle">Backend Dashboard</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="status-pill" id="live-status-pill" role="status" aria-live="polite">
+            <span class="status-dot dot-pulse" id="live-status-dot" aria-hidden="true"></span>
+            <span id="live-status-text">Checking...</span>
+          </div>
+          <button type="button" class="btn" id="refresh-btn">Refresh</button>
+          <a class="btn btn-primary" id="open-frontend-link" href="http://localhost:5173" target="_blank" rel="noopener noreferrer">
+            Open MediCare App ↗
+          </a>
+        </div>
+      </header>
+
+      <div class="meta-bar">
+        <span id="meta-env-note">Checking backend connection...</span>
+        <span id="last-checked-text">Last checked: —</span>
+      </div>
+
+      <!-- 2. Two Simple Status Cards -->
+      <p class="section-label">System Status</p>
+      <section class="status-grid" aria-label="Live backend status cards">
+        <article class="card">
+          <div class="status-card-top">
+            <div>
+              <p class="card-kicker">Backend Server</p>
+              <p class="status-value teal" id="server-status-value">Checking...</p>
+            </div>
+            <span class="status-dot" id="server-dot" aria-hidden="true"></span>
+          </div>
+          <p class="card-detail" id="server-detail-text">
+            Waiting for FastAPI service response...
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="status-card-top">
+            <div>
+              <p class="card-kicker">AI Model</p>
+              <p class="status-value" id="model-status-value">Checking...</p>
+            </div>
+            <span class="status-dot" id="model-dot" aria-hidden="true"></span>
+          </div>
+          <p class="card-detail" id="model-detail-text">
+            Inspecting active classifier bundle...
+          </p>
+        </article>
+      </section>
+
+      <!-- 3. Four Easy-to-Understand Functional Sections -->
+      <p class="section-label">Quick Actions</p>
+      <section class="actions-grid" aria-label="Backend tools and endpoints">
+        <!-- Health Check -->
+        <article class="card">
+          <div>
+            <div class="action-header">
+              <div class="icon-badge teal" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                </svg>
+              </div>
+              <h2 class="card-title">Health Check</h2>
+            </div>
+            <p class="card-desc" style="margin-top: 12px;">
+              Check whether the database, symptom catalog, and prediction engine are awake and responding normally.
+            </p>
+          </div>
+          <div class="card-buttons">
+            <button type="button" class="btn btn-teal" id="preview-health-btn">
+              Preview Health Summary
+            </button>
+            <a class="btn" href="/api/health" target="_blank" rel="noopener noreferrer">
+              Open /api/health ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- Disease Prediction -->
+        <article class="card">
+          <div>
+            <div class="action-header">
+              <div class="icon-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2a4 4 0 0 0-4 4v2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2V6a4 4 0 0 0-4-4Z" />
+                  <circle cx="12" cy="14" r="2" />
+                </svg>
+              </div>
+              <h2 class="card-title">Disease Prediction</h2>
+            </div>
+            <p class="card-desc" style="margin-top: 12px;">
+              Run a safe sample check against the AI classifier to confirm educational predictions return normally.
+            </p>
+            <div class="preset-row" style="margin-top: 12px;">
+              <label class="preset-label" for="sample-preset">Sample:</label>
+              <select class="preset-select" id="sample-preset">
+                <option value="headache,nausea">Headache + Nausea</option>
+                <option value="cough,fever,sore throat">Fever + Cough + Sore Throat</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-buttons">
+            <button type="button" class="btn btn-primary" id="run-sample-predict-btn">
+              Test Prediction API
+            </button>
+            <a class="btn" id="predict-app-link" href="http://localhost:5173/symptom-checker" target="_blank" rel="noopener noreferrer">
+              Open Symptom Checker ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- Analytics -->
+        <article class="card">
+          <div>
+            <div class="action-header">
+              <div class="icon-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 3v18h18" />
+                  <path d="M18 17V9" />
+                  <path d="M13 17V5" />
+                  <path d="M8 17v-3" />
+                </svg>
+              </div>
+              <h2 class="card-title">Analytics</h2>
+            </div>
+            <p class="card-desc" style="margin-top: 12px;">
+              View verified dataset statistics, model comparison counts, and held-out test metrics from training.
+            </p>
+          </div>
+          <div class="card-buttons">
+            <button type="button" class="btn btn-primary" id="preview-analytics-btn">
+              View Model Summary
+            </button>
+            <a class="btn" href="/api/analytics" target="_blank" rel="noopener noreferrer">
+              Open /api/analytics ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- API Documentation -->
+        <article class="card">
+          <div>
+            <div class="action-header">
+              <div class="icon-badge teal" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                </svg>
+              </div>
+              <h2 class="card-title">API Documentation</h2>
+            </div>
+            <p class="card-desc" style="margin-top: 12px;">
+              Open interactive Swagger or ReDoc reference manuals to inspect API routes during development.
+            </p>
+          </div>
+          <div class="card-buttons" id="docs-buttons-container">
+            <a class="btn btn-teal" id="open-docs-link" href="/docs" target="_blank" rel="noopener noreferrer">
+              Open Swagger Docs (/docs) ↗
+            </a>
+            <a class="btn" id="open-redoc-link" href="/redoc" target="_blank" rel="noopener noreferrer">
+              Open ReDoc (/redoc) ↗
+            </a>
+          </div>
+        </article>
+      </section>
+
+      <!-- Clean Expandable Plain-English Response Inspector -->
+      <section class="inspector-panel" id="inspector-panel" role="region" aria-live="polite" aria-label="Endpoint output summary">
+        <div class="inspector-head">
+          <h3 class="inspector-title" id="inspector-title">Response Summary</h3>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn" id="toggle-raw-btn">Show Raw JSON</button>
+            <button type="button" class="btn" id="close-inspector-btn">Close</button>
+          </div>
+        </div>
+        <div class="inspector-grid" id="inspector-kv-grid"></div>
+        <pre class="raw-json" id="inspector-raw-json"></pre>
+      </section>
+
+      <footer class="footer">
+        <span>MediCare FastAPI Backend • Educational AI Health Awareness Platform</span>
+        <span>Not a clinical diagnostic device</span>
+      </footer>
+    </main>
+
+    <script id="admin-config" type="application/json">{"docs_enabled": true, "app_url": "http://localhost:5173", "environment": "development"}</script>
+    <script>
+      (function () {
+        var configEl = document.getElementById("admin-config");
+        var cfg = { docs_enabled: true, app_url: "http://localhost:5173", environment: "development" };
+        try {
+          if (configEl && configEl.textContent) {
+            cfg = JSON.parse(configEl.textContent);
+          }
+        } catch (_err) {}
+
+        var liveText = document.getElementById("live-status-text");
+        var liveDot = document.getElementById("live-status-dot");
+        var serverVal = document.getElementById("server-status-value");
+        var serverDot = document.getElementById("server-dot");
+        var serverDetail = document.getElementById("server-detail-text");
+        var modelVal = document.getElementById("model-status-value");
+        var modelDot = document.getElementById("model-dot");
+        var modelDetail = document.getElementById("model-detail-text");
+        var metaEnv = document.getElementById("meta-env-note");
+        var lastChecked = document.getElementById("last-checked-text");
+
+        var frontendLink = document.getElementById("open-frontend-link");
+        var predictAppLink = document.getElementById("predict-app-link");
+        if (cfg.app_url && /^https?:\/\//i.test(cfg.app_url)) {
+          frontendLink.href = cfg.app_url;
+          predictAppLink.href = cfg.app_url.replace(/\/+$/, "") + "/symptom-checker";
+        }
+
+        var docsContainer = document.getElementById("docs-buttons-container");
+        if (!cfg.docs_enabled && docsContainer) {
+          docsContainer.textContent = "";
+          var disabledNote = document.createElement("span");
+          disabledNote.className = "docs-disabled-pill";
+          disabledNote.textContent = "API Docs disabled in production mode";
+          docsContainer.appendChild(disabledNote);
+        }
+
+        metaEnv.textContent =
+          cfg.environment === "production"
+            ? "Environment: Production mode"
+            : "Environment: Local development mode";
+
+        var panel = document.getElementById("inspector-panel");
+        var panelTitle = document.getElementById("inspector-title");
+        var kvGrid = document.getElementById("inspector-kv-grid");
+        var rawPre = document.getElementById("inspector-raw-json");
+        var toggleRawBtn = document.getElementById("toggle-raw-btn");
+        var closeBtn = document.getElementById("close-inspector-btn");
+
+        function renderSummary(title, rows, rawObj) {
+          panelTitle.textContent = title;
+          kvGrid.textContent = "";
+          rows.forEach(function (pair) {
+            var box = document.createElement("div");
+            box.className = "kv-box";
+            var k = document.createElement("div");
+            k.className = "kv-key";
+            k.textContent = pair[0];
+            var v = document.createElement("div");
+            v.className = "kv-val";
+            v.textContent = String(pair[1]);
+            box.appendChild(k);
+            box.appendChild(v);
+            kvGrid.appendChild(box);
+          });
+          rawPre.textContent = JSON.stringify(rawObj, null, 2);
+          panel.classList.add("visible");
+          panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        toggleRawBtn.addEventListener("click", function () {
+          var isShown = rawPre.classList.toggle("visible");
+          toggleRawBtn.textContent = isShown ? "Hide Raw JSON" : "Show Raw JSON";
+        });
+
+        closeBtn.addEventListener("click", function () {
+          panel.classList.remove("visible");
+        });
+
+        function applyOfflineState() {
+          liveText.textContent = "Server Offline";
+          liveDot.className = "status-dot offline";
+          serverVal.textContent = "Offline";
+          serverVal.className = "status-value red";
+          serverDot.className = "status-dot offline";
+          serverDetail.textContent = "Unable to connect to /api/health.";
+          modelVal.textContent = "Not Ready";
+          modelVal.className = "status-value red";
+          modelDot.className = "status-dot offline";
+          modelDetail.textContent = "Waiting for backend server to come online.";
+        }
+
+        function refreshHealth() {
+          return fetch("/api/health", { cache: "no-store" })
+            .then(function (res) {
+              if (!res.ok) throw new Error("Health endpoint failed");
+              return res.json();
+            })
+            .then(function (data) {
+              var isOk = data.status === "ok";
+              liveText.textContent = isOk ? "Online" : "Offline";
+              liveDot.className = isOk ? "status-dot dot-pulse" : "status-dot offline";
+
+              serverVal.textContent = isOk ? "Running" : "Offline";
+              serverVal.className = isOk ? "status-value teal" : "status-value red";
+              serverDot.className = isOk ? "status-dot" : "status-dot offline";
+              serverDetail.textContent =
+                "Database: " +
+                (data.database || "unknown") +
+                " • " +
+                (data.symptom_count || 0) +
+                " symptoms • " +
+                (data.disease_count || 0) +
+                " curated conditions";
+
+              if (data.ml_ready) {
+                modelVal.textContent = "Ready";
+                modelVal.className = "status-value teal";
+                modelDot.className = "status-dot";
+                modelDetail.textContent =
+                  "Active classifier: " + (data.active_model || "Loaded");
+              } else {
+                modelVal.textContent = "Not Ready";
+                modelVal.className = "status-value amber";
+                modelDot.className = "status-dot warning";
+                modelDetail.textContent =
+                  "Trained model artifact missing. Run python -m app.ml.train.";
+              }
+
+              lastChecked.textContent =
+                "Last checked: " + new Date().toLocaleTimeString();
+              return data;
+            })
+            .catch(function () {
+              applyOfflineState();
+              lastChecked.textContent =
+                "Last checked: " + new Date().toLocaleTimeString();
+              return null;
+            });
+        }
+
+        document.getElementById("refresh-btn").addEventListener("click", function () {
+          refreshHealth();
+        });
+
+        document.getElementById("preview-health-btn").addEventListener("click", function () {
+          refreshHealth().then(function (data) {
+            if (!data) return;
+            renderSummary(
+              "Health Check Summary",
+              [
+                ["Server Status", data.status === "ok" ? "Running normally" : "Issue detected"],
+                ["Database", data.database || "Unknown"],
+                ["AI Model Status", data.ml_ready ? "Ready" : "Not Ready"],
+                ["Active Algorithm", data.active_model || "None"],
+                ["Validated Symptoms", data.symptom_count],
+                ["Disease Guides", data.disease_count],
+              ],
+              data
+            );
+          });
+        });
+
+        document.getElementById("preview-analytics-btn").addEventListener("click", function () {
+          fetch("/api/analytics", { cache: "no-store" })
+            .then(function (res) {
+              return res.json();
+            })
+            .then(function (data) {
+              if (!data.models_trained) {
+                renderSummary(
+                  "Analytics Summary",
+                  [
+                    ["Training State", "No trained model artifacts found yet"],
+                    ["Action Needed", "Run python -m app.ml.train offline"],
+                  ],
+                  data
+                );
+                return;
+              }
+              var activeModelObj = (data.models || []).find(function (m) {
+                return m.is_active;
+              }) || data.models[0];
+              var acc = activeModelObj
+                ? (activeModelObj.accuracy * 100).toFixed(2) + "%"
+                : "—";
+              renderSummary(
+                "ML Analytics Summary",
+                [
+                  ["Selected Model", data.active_model || "N/A"],
+                  ["Held-Out Test Accuracy", acc],
+                  ["Dataset Features", data.dataset_info ? data.dataset_info.feature_count : "—"],
+                  ["Evaluated Conditions", data.dataset_info ? data.dataset_info.class_count : "—"],
+                  ["Unique Clean Rows", data.dataset_info ? data.dataset_info.cleaned_row_count : "—"],
+                ],
+                data
+              );
+            })
+            .catch(function () {
+              renderSummary(
+                "Analytics Unavailable",
+                [["Error", "Could not retrieve /api/analytics"]],
+                { error: "Request failed" }
+              );
+            });
+        });
+
+        document.getElementById("run-sample-predict-btn").addEventListener("click", function () {
+          var presetVal = document.getElementById("sample-preset").value;
+          var symptoms = presetVal.split(",").map(function (s) {
+            return s.trim();
+          });
+          fetch("/api/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              symptoms: symptoms,
+              context: { duration: "1-3 days", severity: "mild", emergency_region: "IN" },
+            }),
+          })
+            .then(function (res) {
+              return res.json().then(function (body) {
+                return { ok: res.ok, body: body };
+              });
+            })
+            .then(function (resp) {
+              if (!resp.ok) {
+                renderSummary(
+                  "Prediction Check Notice",
+                  [["Message", resp.body.detail || "Unable to run prediction."]],
+                  resp.body
+                );
+                return;
+              }
+              var d = resp.body;
+              var top = d.predictions && d.predictions.length > 0 ? d.predictions[0] : null;
+              var topText = top
+                ? top.disease_name + " (" + (top.model_score * 100).toFixed(1) + "% model score)"
+                : "No confident match";
+              renderSummary(
+                "Sample Prediction Output (Educational Only)",
+                [
+                  ["Test Input", symptoms.join(", ")],
+                  ["Classifier Used", d.model_algorithm || "N/A"],
+                  ["Top Ranked Possibility", topText],
+                  ["Notice", "Uncalibrated ML output — not a medical diagnosis"],
+                ],
+                d
+              );
+            })
+            .catch(function () {
+              renderSummary(
+                "Prediction API Error",
+                [["Error", "Could not connect to POST /api/predict"]],
+                { error: "Request failed" }
+              );
+            });
+        });
+
+        refreshHealth();
+      })();
+    </script>
+  </body>
+</html>
