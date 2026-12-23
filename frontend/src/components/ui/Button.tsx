@@ -15,23 +15,23 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'btn-light-sweep bg-gradient-to-r from-[#7B9CFF] to-[#456BFF] text-[#05070B] font-semibold border border-[#7B9CFF]/60 shadow-[0_0_24px_rgba(69,107,255,0.3)] hover:shadow-[0_0_32px_rgba(123,156,255,0.48)] hover:brightness-105',
+    'bg-blue-700 text-white font-medium border border-blue-700 shadow-xs hover:bg-blue-800 hover:border-blue-800',
   secondary:
-    'bg-[#101722] text-[#F4F7FC] border border-[rgba(148,163,184,0.22)] hover:border-[#7B9CFF]/55 hover:bg-[#162030] shadow-xs',
+    'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:text-slate-900 shadow-xs',
   teal:
-    'btn-light-sweep bg-[#36D6C0] text-[#05070B] font-semibold border border-[#36D6C0]/70 shadow-[0_0_24px_rgba(54,214,192,0.28)] hover:bg-[#53E4D0]',
+    'bg-teal-700 text-white font-medium border border-teal-700 shadow-xs hover:bg-teal-800',
   outline:
-    'border border-[rgba(148,163,184,0.22)] bg-[rgba(20,30,44,0.55)] backdrop-blur-md text-[#F4F7FC] hover:border-[#7B9CFF]/60 hover:bg-[rgba(123,156,255,0.1)]',
+    'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900',
   ghost:
-    'bg-transparent text-[#9BA9BD] hover:bg-white/[0.06] hover:text-[#F4F7FC]',
+    'bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900',
   danger:
-    'bg-red-500/20 text-red-200 border border-red-400/45 hover:bg-red-500/30 hover:text-white',
+    'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100',
 }
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'h-9 px-3.5 text-xs gap-1.5 rounded-xl',
-  md: 'h-11 px-5 text-sm gap-2 rounded-xl',
-  lg: 'h-12 px-6 text-sm gap-2.5 rounded-2xl',
+  sm: 'h-9 px-3.5 text-xs gap-1.5 rounded-lg',
+  md: 'h-10 px-4 text-sm gap-2 rounded-lg',
+  lg: 'h-11 px-5 text-sm gap-2 rounded-lg',
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -56,7 +56,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         type={type}
         disabled={disabled || isLoading}
         className={cn(
-          'inline-flex items-center justify-center font-medium transition-all duration-200 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7B9CFF] disabled:pointer-events-none disabled:opacity-45 cursor-pointer select-none',
+          'inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:pointer-events-none disabled:opacity-45 cursor-pointer select-none',
           VARIANT_CLASSES[variant],
           SIZE_CLASSES[size],
           className,

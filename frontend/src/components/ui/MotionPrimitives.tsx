@@ -1,12 +1,4 @@
 import type { ReactNode } from 'react'
-import { motion } from 'framer-motion'
-import {
-  pageTransitionVariants,
-  sectionRevealVariants,
-  staggerContainerVariants,
-  staggerItemVariants,
-} from '@/animations/motion'
-import { cn } from '@/utils/cn'
 
 export function PageTransition({
   children,
@@ -15,17 +7,7 @@ export function PageTransition({
   children: ReactNode
   className?: string
 }) {
-  return (
-    <motion.div
-      variants={pageTransitionVariants}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      className={className}
-    >
-      {children}
-    </motion.div>
-  )
+  return <div className={className}>{children}</div>
 }
 
 export function RevealSection({
@@ -35,17 +17,7 @@ export function RevealSection({
   children: ReactNode
   className?: string
 }) {
-  return (
-    <motion.section
-      variants={sectionRevealVariants}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.14 }}
-      className={className}
-    >
-      {children}
-    </motion.section>
-  )
+  return <section className={className}>{children}</section>
 }
 
 export function StaggerGrid({
@@ -55,17 +27,7 @@ export function StaggerGrid({
   children: ReactNode
   className?: string
 }) {
-  return (
-    <motion.div
-      variants={staggerContainerVariants}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.1 }}
-      className={cn(className)}
-    >
-      {children}
-    </motion.div>
-  )
+  return <div className={className}>{children}</div>
 }
 
 export function StaggerItem({
@@ -75,9 +37,5 @@ export function StaggerItem({
   children: ReactNode
   className?: string
 }) {
-  return (
-    <motion.div variants={staggerItemVariants} className={cn(className)}>
-      {children}
-    </motion.div>
-  )
+  return <div className={className}>{children}</div>
 }

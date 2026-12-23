@@ -1,53 +1,53 @@
 @theme {
-  /* MediCare Next-Generation Futuristic Medical AI Palette */
-  --color-obsidian: #05070B;
-  --color-obsidian-secondary: #090D14;
-  --color-elevated: #101722;
-  --color-accent-primary: #7B9CFF;
-  --color-accent-secondary: #36D6C0;
-  --color-blue-glow: #456BFF;
-  --color-text-primary: #F4F7FC;
-  --color-text-secondary: #9BA9BD;
+  /* MediCare Clinical Editorial Palette — crisp, human-crafted, zero-glow */
+  --color-obsidian: #FAF9F6;
+  --color-obsidian-secondary: #F3F4F6;
+  --color-elevated: #FFFFFF;
+  --color-accent-primary: #1D4ED8;
+  --color-accent-secondary: #0F766E;
+  --color-blue-glow: #1E40AF;
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #475569;
   --color-text-muted: #64748B;
 
-  /* Mapped compatibility tokens harmonized with obsidian system */
-  --color-midnight-navy: #F4F7FC;
-  --color-deep-ink: #E2E8F0;
-  --color-royal-cobalt: #7B9CFF;
-  --color-royal-cobalt-hover: #96B1FF;
-  --color-medical-teal: #36D6C0;
-  --color-medical-teal-hover: #53E4D0;
+  /* Semantic compatibility tokens */
+  --color-midnight-navy: #0F172A;
+  --color-deep-ink: #1E293B;
+  --color-royal-cobalt: #1D4ED8;
+  --color-royal-cobalt-hover: #1E40AF;
+  --color-medical-teal: #0F766E;
+  --color-medical-teal-hover: #115E59;
 
-  --color-porcelain: #05070B;
-  --color-pure-white: #101722;
-  --color-soft-blue-grey: #090D14;
-  --color-dark-surface: #0B1220;
+  --color-porcelain: #FAF9F6;
+  --color-pure-white: #FFFFFF;
+  --color-soft-blue-grey: #F1F5F9;
+  --color-dark-surface: #0F172A;
 
-  --color-mint: rgba(54, 214, 192, 0.14);
-  --color-ice-blue: rgba(123, 156, 255, 0.14);
-  --color-warm-sand: rgba(245, 158, 11, 0.1);
+  --color-mint: #CCFBF1;
+  --color-ice-blue: #DBEAFE;
+  --color-warm-sand: #FEF3C7;
 
-  --color-slate-muted: #9BA9BD;
+  --color-slate-muted: #475569;
   --color-slate-subtle: #64748B;
-  --color-border-subtle: rgba(148, 163, 184, 0.14);
-  --color-border-strong: rgba(148, 163, 184, 0.28);
+  --color-border-subtle: #E2E8F0;
+  --color-border-strong: #CBD5E1;
 
-  /* Accessible Status Colors tuned for dark surfaces */
-  --color-positive: #36D6C0;
-  --color-positive-bg: rgba(54, 214, 192, 0.12);
-  --color-caution: #FBBF24;
-  --color-caution-bg: rgba(245, 158, 11, 0.12);
-  --color-urgent: #F87171;
-  --color-urgent-bg: rgba(239, 68, 68, 0.14);
+  /* Accessible Status Colors tuned for light clinical surfaces */
+  --color-positive: #0F766E;
+  --color-positive-bg: #F0FDFA;
+  --color-caution: #B45309;
+  --color-caution-bg: #FFFBEB;
+  --color-urgent: #B91C1C;
+  --color-urgent-bg: #FEF2F2;
 
   /* Typography */
-  --font-display: "Space Grotesk", "Manrope", system-ui, -apple-system, sans-serif;
-  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
-  --font-serif-editorial: "Cormorant Garamond", Georgia, serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-serif-editorial: "Newsreader", "Georgia", serif;
   --font-mono-tech: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Shadows & Elevation */
-  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(148, 163, 184, 0.08);
-  --shadow-elevated: 0 18px 44px rgba(0, 0, 0, 0.6), 0 0 36px rgba(69, 107, 255, 0.09);
-  --shadow-floating: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 48px rgba(54, 214, 192, 0.1);
+  /* Subtle, natural elevation */
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-elevated: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-floating: 0 16px 32px rgba(15, 23, 42, 0.12);
 }
