@@ -96,7 +96,7 @@ export function Navbar({ user, onLogout }: NavbarProps) {
                 )}
               >
                 <User className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{user.name}</span>
+                <span>{user.full_name}</span>
               </Link>
               <button
                 type="button"
@@ -172,7 +172,7 @@ export function Navbar({ user, onLogout }: NavbarProps) {
                   className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700"
                 >
                   <User className="h-4 w-4" />
-                  Dashboard ({user.name})
+                  Dashboard ({user.full_name})
                 </Link>
                 <button
                   type="button"
